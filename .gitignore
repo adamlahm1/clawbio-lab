@@ -2,4 +2,37 @@
 tools/
 __pycache__/
 *.pyc
-work/
+/work/
+/data/
+
+# 1000 Genomes run: genotypes, large intermediates and full per-variant tables.
+# ancestry_pcs/run_1000g.sh regenerates them; results/ancestry_pcs_1000g/checksums.sha256 pins them.
+results/ancestry_pcs_1000g/**/*.bed
+results/ancestry_pcs_1000g/**/*.bim
+results/ancestry_pcs_1000g/**/qc/
+results/ancestry_pcs_1000g/**/step1/*.loco
+results/ancestry_pcs_1000g/**/step2/*.regenie
+results/ancestry_pcs_1000g/data/truth_snps.tsv
+results/ancestry_pcs_1000g/pcs/logs/qc.*
+results/ancestry_pcs_1000g/pcs/logs/pruned.*
+results/ancestry_pcs_1000g/pcs/logs/hwe.hardy
+results/ancestry_pcs_1000g/pcs/logs/pca.acount
+results/ancestry_pcs_1000g/pcs/logs/pca.eigenvec.allele
+results/ancestry_pcs_1000g/pcs/logs/*.king*
+results/ancestry_pcs_1000g/pcs/logs/prune.prune.*
+results/ancestry_pcs_1000g/compare/*/glm.Y.glm.linear
+results/ancestry_pcs_1000g/compare/*/tables/gwas_results.tsv
+
+# Simulation run: large or duplicated intermediates. ancestry_pcs/run_all.sh
+# regenerates them; results/ancestry_pcs/checksums.sha256 pins them.
+results/ancestry_pcs/**/*.bed
+results/ancestry_pcs/**/qc/
+results/ancestry_pcs/**/step1/*.loco
+results/ancestry_pcs/**/step2/*.regenie
+results/ancestry_pcs/pcs/logs/qc.*
+results/ancestry_pcs/pcs/logs/hwe.hardy
+results/ancestry_pcs/pcs/logs/pca.acount
+results/ancestry_pcs/pcs/logs/pca.eigenvec.allele
+results/ancestry_pcs/pcs/logs/*.king*
+results/ancestry_pcs/pcs/logs/prune.prune.*
+results/ancestry_pcs/pcs/logs/pruned.*

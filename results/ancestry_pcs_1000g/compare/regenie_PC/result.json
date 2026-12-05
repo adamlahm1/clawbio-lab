@@ -1,0 +1,116 @@
+{
+  "tool": "ClawBio GWAS Pipeline",
+  "version": "0.1.0",
+  "method": "PLINK2 QC + REGENIE two-step regression",
+  "references": [
+    "Mbatchou et al. (2021) PMID 34017140",
+    "Chang et al. (2015) PMID 25722852"
+  ],
+  "timestamp": "2026-12-05 10:15:06 UTC",
+  "mode": "live",
+  "trait": "Y",
+  "trait_type": "qt",
+  "qc_summary": {
+    "variants_before": 2294799,
+    "variants_after": 1775899,
+    "samples_before": 2504,
+    "samples_after": 2504
+  },
+  "total_variants_tested": 2294799,
+  "lambda_gc": 0.9662,
+  "gws_hits": 159,
+  "suggestive_hits": 674,
+  "top_10": [
+    {
+      "chrom": "16",
+      "pos": 20451430,
+      "id": "16:20451430:A:G",
+      "beta": -0.195581,
+      "se": 0.026018,
+      "log10p": 13.2517,
+      "p": "5.60e-14"
+    },
+    {
+      "chrom": "16",
+      "pos": 20450672,
+      "id": "16:20450672:C:T",
+      "beta": -0.195058,
+      "se": 0.026381,
+      "log10p": 12.8457,
+      "p": "1.43e-13"
+    },
+    {
+      "chrom": "16",
+      "pos": 20448527,
+      "id": "16:20448527:T:C",
+      "beta": -0.193542,
+      "se": 0.026195,
+      "log10p": 12.8287,
+      "p": "1.48e-13"
+    },
+    {
+      "chrom": "16",
+      "pos": 20450078,
+      "id": "16:20450078:T:C",
+      "beta": -0.191185,
+      "se": 0.025942,
+      "log10p": 12.767,
+      "p": "1.71e-13"
+    },
+    {
+      "chrom": "16",
+      "pos": 20453119,
+      "id": "16:20453119:G:A",
+      "beta": -0.19134,
+      "se": 0.026056,
+      "log10p": 12.6818,
+      "p": "2.08e-13"
+    },
+    {
+      "chrom": "16",
+      "pos": 20448520,
+      "id": "16:20448520:T:C",
+      "beta": -0.190769,
+      "se": 0.026219,
+      "log10p": 12.4635,
+      "p": "3.44e-13"
+    },
+    {
+      "chrom": "16",
+      "pos": 20469204,
+      "id": "16:20469204:G:C",
+      "beta": -0.188907,
+      "se": 0.026099,
+      "log10p": 12.3425,
+      "p": "4.54e-13"
+    },
+    {
+      "chrom": "16",
+      "pos": 20447828,
+      "id": "16:20447828:A:G",
+      "beta": -0.188445,
+      "se": 0.026098,
+      "log10p": 12.286,
+      "p": "5.18e-13"
+    },
+    {
+      "chrom": "16",
+      "pos": 20449384,
+      "id": "16:20449384:T:C",
+      "beta": -0.187315,
+      "se": 0.025954,
+      "log10p": 12.2751,
+      "p": "5.31e-13"
+    },
+    {
+      "chrom": "16",
+      "pos": 20470162,
+      "id": "16:20470162:G:T",
+      "beta": -0.188192,
+      "se": 0.02611,
+      "log10p": 12.2446,
+      "p": "5.69e-13"
+    }
+  ],
+  "disclaimer": "ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions."
+}

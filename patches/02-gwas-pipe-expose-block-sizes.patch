@@ -1,0 +1,22 @@
+--- a/clawbio/skills/gwas-pipeline/gwas_pipeline.py
++++ b/clawbio/skills/gwas-pipeline/gwas_pipeline.py
+@@ -737,6 +737,10 @@
+     parser.add_argument("--mind", type=float, default=0.02, help="Sample missingness threshold")
+     parser.add_argument("--maf", type=float, default=0.01, help="Minor allele frequency threshold")
+     parser.add_argument("--hwe", type=float, default=1e-6, help="HWE p-value threshold")
++    parser.add_argument("--step1-bsize", type=int, default=100,
++                        help="REGENIE step 1 block size (REGENIE recommends 1000; small blocks with "
++                             "many variants make level-1 memory grow with the square of the block count)")
++    parser.add_argument("--step2-bsize", type=int, default=200, help="REGENIE step 2 block size")
+ 
+     args = parser.parse_args()
+ 
+@@ -780,6 +784,8 @@
+         output_dir=output_dir,
+         qc_params=qc_params,
+         demo=args.demo,
++        step1_bsize=args.step1_bsize,
++        step2_bsize=args.step2_bsize,
+     )
+ 
+     print(f"[GWAS] Pipeline complete: {summary['total_variants']} variants tested, "

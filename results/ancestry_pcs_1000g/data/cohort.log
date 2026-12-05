@@ -1,0 +1,39 @@
+PLINK v2.0.0-b.1.4 64-bit (7 Nov 2026)
+Options in effect:
+  --make-bed
+  --out /home/user/clawbio-lab/results/ancestry_pcs_1000g/data/cohort
+  --pfile chr15
+  --pmerge-list merge.txt pfile
+  --threads 4
+
+Hostname: vm
+Working directory: /home/user/clawbio-lab/results/ancestry_pcs_1000g/data/tmp
+Start time: Sat Dec  5 09:48:32 2026
+
+Random number seed: 1796464112
+16087 MiB RAM detected, ~15201 available; reserving 8043 MiB for main
+workspace.
+Using up to 4 compute threads.
+--pmerge-list: 8 filesets specified (including main fileset).
+--pmerge-list: 2504 samples present.
+--pmerge-list: Merged .psam written to
+/home/user/clawbio-lab/results/ancestry_pcs_1000g/data/cohort.psam .
+--pmerge-list: 8 .pvar files scanned, headers merged.
+Concatenation job detected.
+Concatenating... 2294799/2294799 variants complete.
+Results written to
+/home/user/clawbio-lab/results/ancestry_pcs_1000g/data/cohort.pgen +
+/home/user/clawbio-lab/results/ancestry_pcs_1000g/data/cohort.pvar .
+2504 samples (0 females, 0 males, 2504 ambiguous; 2504 founders) loaded from
+/home/user/clawbio-lab/results/ancestry_pcs_1000g/data/cohort.psam.
+2294799 variants loaded from
+/home/user/clawbio-lab/results/ancestry_pcs_1000g/data/cohort.pvar.
+Note: No phenotype data present.
+Writing /home/user/clawbio-lab/results/ancestry_pcs_1000g/data/cohort.fam ...
+done.
+Writing /home/user/clawbio-lab/results/ancestry_pcs_1000g/data/cohort.bim ...
+done.
+Writing /home/user/clawbio-lab/results/ancestry_pcs_1000g/data/cohort.bed ...
+done.
+
+End time: Sat Dec  5 09:48:45 2026

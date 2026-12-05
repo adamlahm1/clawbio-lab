@@ -1,0 +1,50 @@
+{
+  "params": {
+    "n_pcs": 10,
+    "maf": 0.05,
+    "geno": 0.02,
+    "mind": 0.02,
+    "prune": "1000kb 1 0.1",
+    "kinship": "pcrelate",
+    "king_cutoff": 0.0884,
+    "label_col": "population",
+    "threads": 1,
+    "seed": 1
+  },
+  "n_samples_input": 2504,
+  "n_variants_input": 2294799,
+  "n_samples_after_qc": 2504,
+  "n_variants_after_qc": 1310109,
+  "n_variants_failing_pooled_hwe_1e-6": 468576,
+  "n_variants_after_pruning": 30596,
+  "relatedness_method": "pcrelate",
+  "kinship_unrelated_median": -0.0002,
+  "n_related_pairs": 15,
+  "n_unrelated_for_pca": 2490,
+  "n_related_removed": 14,
+  "projection_vs_fit_abs_corr": {
+    "PC1": 1.0,
+    "PC2": 1.0,
+    "PC3": 1.0,
+    "PC4": 1.0,
+    "PC5": 1.0,
+    "PC6": 1.0,
+    "PC7": 1.0,
+    "PC8": 1.0,
+    "PC9": 1.0,
+    "PC10": 1.0
+  },
+  "eigenvalues": [
+    122.502,
+    78.812,
+    26.6336,
+    19.6584,
+    5.2388,
+    4.6634,
+    3.94357,
+    3.47809,
+    3.24407,
+    2.69973
+  ],
+  "plink2_version": "PLINK v2.0.0-b.1.4 64-bit (7 Nov 2026)"
+}

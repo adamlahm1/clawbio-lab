@@ -1,0 +1,24 @@
+PLINK v2.0.0-b.1.4 64-bit (7 Nov 2026)
+Options in effect:
+  --bfile logs/qc
+  --hardy
+  --out logs/hwe
+  --seed 1
+  --threads 1
+
+Hostname: vm
+Working directory: /home/user/clawbio-lab/results/ancestry_pcs_1000g/pcs
+Start time: Sat Dec  5 09:49:13 2026
+
+16087 MiB RAM detected, ~15065 available; reserving 8043 MiB for main
+workspace.
+Using 1 compute thread.
+2504 samples (0 females, 0 males, 2504 ambiguous; 2504 founders) loaded from
+logs/qc.fam.
+1310109 variants loaded from logs/qc.bim.
+Note: No phenotype data present.
+Calculating allele frequencies... done.
+--hardy: Autosomal Hardy-Weinberg report (founders only) written to
+logs/hwe.hardy .
+
+End time: Sat Dec  5 09:49:14 2026
