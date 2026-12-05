@@ -30,7 +30,7 @@ Full method, results and a one-command rerun: https://github.com/adamlahm1/clawb
   - append the PCs to `--covar`.
 
   We have a working implementation (`ancestry_pcs/ancestry_pcs.py`) and are happy to contribute it as a skill or a `gwas-pipe` option.
-- Use **KING-robust with care**. On 1000 Genomes with the standard 0.0884 cutoff, it flagged 748 of 2,504 people (30%) as relatives, because it assumes one homogeneous population. A PC-Relate-style estimator (Conomos et al. 2016) finds the 15 real pairs.
+- Use **KING-robust with care**. On 1000 Genomes with the standard 0.0884 cutoff, it flagged 748 of 2,504 people (30%) as relatives. KING-robust is designed to tolerate population structure, but it is biased upwards in admixed samples and with variants chosen across continents (within CEU, CHB and YRI, median kinship between unrelated people came out at 0.07–0.08). A PC-Relate-style estimator (Conomos et al. 2016) finds 15 pairs and removes 14 people, the same totals Gazal et al. 2015 (Sci Rep 5:17453) report for this release.
 - **Skip the pooled HWE filter, or run it per population**, when the cohort is multi-ancestry. At minimum, warn when more than ~1% of variants fail it.
 - Optionally, warn when λGC is above 1.1.
 
