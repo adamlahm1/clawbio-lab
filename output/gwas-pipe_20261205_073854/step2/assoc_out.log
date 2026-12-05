@@ -1,0 +1,68 @@
+Start time: Sat Dec  5 07:38:54 2026
+
+              |===============================|
+              |      REGENIE v4.1.3.1.gz      |
+              |===============================|
+
+Copyright (c) 2020-2024 Joelle Mbatchou, Andrey Ziyatdinov and Jonathan Marchini.
+Distributed under the MIT License.
+Compiled with Boost Iostream library.
+Using Intel MKL with Eigen.
+
+Log of output saved in file : /home/user/clawbio-lab/output/gwas-pipe_20261205_073854/step2/assoc_out.log
+
+Options in effect:
+  --step 2 \
+  --phenoFile /home/user/clawbio-lab/.venv/lib/python3.13/site-packages/clawbio/skills/gwas-pipeline/example_data/phenotype_bin.txt \
+  --phenoCol Y1 \
+  --pred /home/user/clawbio-lab/output/gwas-pipe_20261205_073854/step1/fit_out_pred.list \
+  --bsize 200 \
+  --out /home/user/clawbio-lab/output/gwas-pipe_20261205_073854/step2/assoc_out \
+  --bgen /home/user/clawbio-lab/.venv/lib/python3.13/site-packages/clawbio/skills/gwas-pipeline/example_data/example.bgen \
+  --bt \
+  --firth \
+  --approx \
+  --pThresh 0.01 \
+  --covarFile /home/user/clawbio-lab/.venv/lib/python3.13/site-packages/clawbio/skills/gwas-pipeline/example_data/covariates.txt
+
+Association testing mode with fast multithreading using OpenMP
+ * bgen             : [/home/user/clawbio-lab/.venv/lib/python3.13/site-packages/clawbio/skills/gwas-pipeline/example_data/example.bgen]
+   -summary : bgen file (v1.2 layout, zlib compressed) with 500 named samples and 1000 variants with 8-bit encoding.
+   -index bgi file [/home/user/clawbio-lab/.venv/lib/python3.13/site-packages/clawbio/skills/gwas-pipeline/example_data/example.bgen.bgi]
+ * phenotypes       : [/home/user/clawbio-lab/.venv/lib/python3.13/site-packages/clawbio/skills/gwas-pipeline/example_data/phenotype_bin.txt] n_pheno = 1
+   -dropping observations with missing values at any of the phenotypes
+   -number of phenotyped individuals with no missing data = 500
+ * covariates       : [/home/user/clawbio-lab/.venv/lib/python3.13/site-packages/clawbio/skills/gwas-pipeline/example_data/covariates.txt] n_cov = 3
+   -number of individuals with covariate data = 500
+ * number of individuals used in analysis = 500
+ * case-control counts for each trait:
+   - 'Y1': 121 cases and 379 controls
+ * LOCO predictions : [/home/user/clawbio-lab/output/gwas-pipe_20261205_073854/step1/fit_out_pred.list]
+   -file [/home/user/clawbio-lab/output/gwas-pipe_20261205_073854/step1/fit_out_1.loco] for phenotype 'Y1'
+ * # threads        : [3]
+ * block size       : [200]
+ * # blocks         : [5]
+ * approximate memory usage : 2MB
+ * using minimum MAC of 5 (variants with lower MAC are ignored)
+ * using fast Firth correction for logistic/cox regression p-values less than 0.01
+
+Chromosome 1 [5 blocks in total]
+   -reading loco predictions for the chromosome...done (0ms) 
+   -fitting null logistic regression on binary phenotypes...done (0ms) 
+   -fitting null Firth logistic regression on binary phenotypes...done (0ms) 
+ block [1/5] : done (2ms) 
+ block [2/5] : done (1ms) 
+ block [3/5] : done (1ms) 
+ block [4/5] : done (1ms) 
+ block [5/5] : done (1ms) 
+
+Association results stored separately for each trait in files : 
+* [/home/user/clawbio-lab/output/gwas-pipe_20261205_073854/step2/assoc_out_Y1.regenie]
+
+Number of tests with Firth correction : 21
+Number of failed tests : (0/21)
+Number of ignored tests due to low MAC : 0
+
+Elapsed time : 0.0199872s
+End time: Sat Dec  5 07:38:55 2026
+

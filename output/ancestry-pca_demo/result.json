@@ -1,0 +1,36 @@
+{
+  "skill": "claw-ancestry-pca",
+  "version": "0.1.0",
+  "completed_at": "2026-12-05T07:39:27.106933+00:00",
+  "input_checksum": "sha256:f847bb32a384508cd062bda6caac0979297dbef3fe14d7e645c2b21f1f9f7c68",
+  "datasets": {},
+  "summary": {
+    "n_samples": 50,
+    "n_variants": 500,
+    "n_populations": 5,
+    "n_components": 10,
+    "pc1_variance": 7.61,
+    "pc2_variance": 4.87
+  },
+  "data": {
+    "population_counts": {
+      "AFR": 8,
+      "AMR": 5,
+      "EAS": 7,
+      "EUR": 22,
+      "SAS": 8
+    },
+    "variance_explained": [
+      0.076102,
+      0.048713,
+      0.038195,
+      0.036982,
+      0.030041,
+      0.029709,
+      0.027982,
+      0.02784,
+      0.026182,
+      0.025866
+    ]
+  }
+}
