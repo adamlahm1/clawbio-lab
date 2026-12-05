@@ -5,7 +5,7 @@
 **Repository:** https://github.com/adamlahm1/clawbio-lab
 **Team:** P1 (lead), P2 (engineering), P3 (validation)
 
-> Text between `[[ ]]` is filled in at 2:45, once P2's and P3's pull requests are merged. Everything else is final.
+> Text between `[[ ]]` is still to be filled in: P3's results and the ClawBio issue links. Everything else is final.
 
 ---
 
@@ -20,7 +20,11 @@ An **ancestry-PC step for ClawBio's `gwas-pipe`**, tested where the right answer
 1. **Ancestry PCs done carefully for mixed cohorts.** QC skips the pooled Hardy–Weinberg filter, which deletes the variants that separate ancestries. Relatives are found with an **ancestry-adjusted** kinship method, PCA is run on unrelated people, and relatives are projected onto the same axes.
 2. **A GWAS with and without the PCs**, scored against the truth: false hits, genomic inflation (λ), and true hits found.
 3. **A one-command rerun** that must reproduce committed SHA-256 checksums **byte for byte**. It uses pinned ClawBio, PLINK2 and REGENIE versions and fixed seeds.
-4. **A ClawBio skill:** [[P2: `clawbio run ancestry-gwas --demo` / `skills/ancestry-gwas/`]]
+4. **A ClawBio skill, `ancestry-gwas`** (`skills/ancestry-gwas/`), built from ClawBio's official skill template:
+   - **`SKILL.md` carries the methods, with the reasoning behind each step**, a guide to interpreting results, and pitfalls.
+   - **Each run writes a plain-language report**, a `result.json`, figures and a reproducibility bundle.
+   - The demo takes about 30 s: `python skills/ancestry-gwas/ancestry_gwas.py --demo --output demo`. It becomes `clawbio run ancestry-gwas --demo` once accepted upstream.
+   - **10 tests.** They cover byte-identical reproduction of our results, removal of confounding against the known truth, clean errors on bad input, and the published-results check.
 
 ## Data (no patient data)
 
@@ -37,6 +41,8 @@ An **ancestry-PC step for ClawBio's `gwas-pipe`**, tested where the right answer
 
 **Second finding: the standard relatedness check fails on diverse data.** KING-robust, the usual relatedness check, flagged **748 of 2,504 people (30%)** in 1000 Genomes as relatives, which would remove them from the PCA. Our ancestry-adjusted kinship finds the **15** genuinely related pairs and removes **14 people**. These are mostly in the admixed and South Asian groups (ASW, GIH, STU), the very groups a naive pipeline would discard.
 
+**It matches published results.** Gazal et al. 2015 (*Sci Rep* 5:17453, [doi:10.1038/srep17453](https://doi.org/10.1038/srep17453)) report **15** unreported close relationships among the same 2,504 people, including one trio, and remove **14** individuals; they used a different method. Our skill finds **15 pairs, removes 14 people, and finds 1 trio**. The totals match, but not necessarily pair for pair: one of our pairs crosses two populations, which their per-population search couldn't find. A rerunnable check is in `skills/ancestry-gwas/validation/`.
+
 **How many PCs are needed:** [[P3: e.g. "λ reaches ≈1 at k = 2 on synthetic data and k = 4 on 1000 Genomes; see `pc_sweep.png`"]]
 
 ## Another team gets the same numbers
@@ -49,7 +55,8 @@ ancestry_pcs/run_1000g.sh      # optional: real data, ~3 GB, ~40 min
 ```
 
 - **Our own reruns:** two runs on our machine reproduced all 14 checksummed outputs for each dataset, byte for byte. For 1000 Genomes this includes the 1.4 GB genotype file and all four GWAS tables.
-- **Independent rerun in a fresh environment:** [[P3: "X of 14 files identical (synthetic), Y of 14 (1000 Genomes)", or "numerically identical to N decimal places", with the reason]]
+- **Independent rerun on another machine:** GitHub's automatic checks rebuild the environment from scratch on GitHub's own machine for every pull request. They reproduced **all 14 committed synthetic-data outputs byte for byte** ([run](https://github.com/adamlahm1/clawbio-lab/actions/runs/47524438537)).
+- **Fresh-environment rerun of the real 1000 Genomes analysis:** [[P3: "X of 14 files identical", or "numerically identical to N decimal places", with the reason]]
 
 ## Definition of done
 
@@ -64,9 +71,16 @@ These 8 criteria are checked automatically by `ancestry_pcs/check_done.sh`; see 
 7. There's a write-up for experts and non-experts.
 8. The result holds on real 1000 Genomes data.
 
-**All pass.** [[P2: "CI runs them on every pull request."]]
+**All pass, on every pull request.** GitHub's automatic checks (`.github/workflows/check.yml`) run them together with the skill's tests.
 
 ## Contributions back to ClawBio
+
+The skill is **open source (MIT)**. It also challenges three default practices that remove diversity from a cohort:
+- the pooled Hardy–Weinberg filter, which removed 36% of variants in 1000 Genomes;
+- KING on diverse data, which flagged 30% of people as relatives;
+- the assumption that REGENIE handles population structure on its own, which left 3,368 false hits.
+
+The skill reports the effect of each one in every run.
 
 We found and patched three bugs in `gwas-pipe` (ClawBio 0.7.1):
 
