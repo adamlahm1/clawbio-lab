@@ -68,6 +68,8 @@ To use ClawBio directly afterwards: `source .venv/bin/activate && export PATH="$
 
 ## What's next
 
+→ **[`ROADMAP.md`](ROADMAP.md)** has the full team plan: who does what, phases, deliverables and done criteria. In short:
+
 - Run on a **cohort with real trait measurements** and on the **whole genome**.
 - Project PCs onto a **global reference panel** (1000 Genomes or SGDP), so PCs are comparable across studies.
 - Choose the **number of PCs from the data** instead of fixing it at 10.
