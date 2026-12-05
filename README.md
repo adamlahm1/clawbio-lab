@@ -2,7 +2,7 @@
 
 Setup and first demo runs of [ClawBio](https://github.com/ClawBio/ClawBio) 0.7.1, in preparation for the ClawBio hackathon (Track 3: Omics in under-represented populations, GWAS + PCA).
 
-**Hackathon project:** [`ancestry_pcs/`](ancestry_pcs/README.md) computes ancestry PCs, runs the GWAS with and without them on a simulated mixed-ancestry cohort, and checks the results reproduce exactly.
+**Hackathon project:** see [`PROJECT.md`](PROJECT.md) for the brief, example data, starting skill and definition of done. [`ancestry_pcs/`](ancestry_pcs/README.md) computes ancestry PCs, runs the GWAS with and without them on a simulated mixed-ancestry cohort, and checks the results reproduce exactly.
 
 ## Rebuild the environment (Linux x86_64)
 
