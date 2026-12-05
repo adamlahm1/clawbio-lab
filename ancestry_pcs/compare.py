@@ -7,8 +7,8 @@ Four runs on the same genotypes and trait:
   regenie_noPC ClawBio gwas-pipe (PLINK2 QC + REGENIE), no covariates
   regenie_PC   ClawBio gwas-pipe, PC1..PCk as covariates
 
-Scoring uses only the variants tested in every run. On non-causal variants
-(which have no true effect) it reports genomic inflation (lambda GC), false
+Scoring uses only the variants tested in every run. On null variants (no true
+effect: non-causal, and with real genotypes also not near a causal variant) it reports genomic inflation (lambda GC), false
 positives at a Bonferroni and a 1e-5 threshold, and the rank correlation
 between the association statistic and the variant's Fst (residual
 stratification: with ancestry fully controlled it should be near 0). On
@@ -83,9 +83,15 @@ def regenie_pipe(sim: Path, out: Path, covar: Path | None, script: str, log: lis
     return pd.DataFrame({"ID": df["ID"].astype(str), "CHISQ": df["CHISQ"], "P": df["P"]})
 
 
+def null_mask(truth: pd.DataFrame) -> pd.Series:
+    """Variants with no true effect. Real genotypes have LD, so truth_snps.tsv may carry a
+    `null` column excluding variants near a causal one; otherwise every non-causal variant is null."""
+    return truth["null"] == 1 if "null" in truth.columns else truth["causal"] == 0
+
+
 def score(df: pd.DataFrame, truth: pd.DataFrame, n_tested: int) -> dict:
     d = truth.merge(df, on="ID")
-    null, causal = d[d["causal"] == 0], d[d["causal"] == 1]
+    null, causal = d[null_mask(d)], d[d["causal"] == 1]
     bonf = 0.05 / n_tested
     rho = stats.spearmanr(null["CHISQ"], null["fst"]).statistic
     return {
@@ -139,7 +145,7 @@ def plots(results: dict[str, pd.DataFrame], truth: pd.DataFrame, out: Path) -> N
     import matplotlib.pyplot as plt
 
     colours = {"glm_noPC": "#D55E00", "glm_PC": "#0072B2", "regenie_noPC": "#E69F00", "regenie_PC": "#009E73"}
-    null_ids = set(truth.loc[truth["causal"] == 0, "ID"])
+    null_ids = set(truth.loc[null_mask(truth), "ID"])
 
     fig, ax = plt.subplots(figsize=(6, 6))
     for name, df in results.items():
@@ -155,7 +161,7 @@ def plots(results: dict[str, pd.DataFrame], truth: pd.DataFrame, out: Path) -> N
     fig, axes = plt.subplots(1, 4, figsize=(18, 4.5), sharey=True)
     for ax, (name, df) in zip(axes, results.items()):
         d = truth.merge(df, on="ID")
-        n = d[d["causal"] == 0]
+        n = d[null_mask(d)]
         c = d[d["causal"] == 1]
         ax.scatter(n["fst"], n["CHISQ"], s=3, alpha=0.4, color="grey", label="non-causal")
         ax.scatter(c["fst"], c["CHISQ"], s=14, color=colours[name], label="causal")
