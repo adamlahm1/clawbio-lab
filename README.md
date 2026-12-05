@@ -34,7 +34,7 @@ When a GWAS pools people of different ancestries, DNA variants that are simply m
 
 On real data, the standard KING relatedness check would have discarded **748 of 2,504 people (30%)** as "relatives". The ancestry-adjusted method used here removes 14, matching the 15 genuinely related pairs.
 
-All definition-of-done criteria in `PROJECT.md` pass. A fresh rebuild reproduced every simulation number byte for byte.
+All definition-of-done criteria in `PROJECT.md` pass. A fresh rebuild reproduced every simulation number byte for byte, and a second full run reproduced every real-data number byte for byte.
 
 ## Quick start (Linux x86_64)
 

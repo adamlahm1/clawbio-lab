@@ -82,7 +82,7 @@ ancestry_pcs/check_done.sh    # runs the analysis twice, then checks every crite
 | 5 | The report shows the problem without PCs | ClawBio `gwas-pipe` without PCs has ≥ 1 false genome-wide hit | ✅ |
 | 6 | Another team gets the same numbers | Fresh clone → `setup.sh` → two runs identical to each other and to the committed `results/ancestry_pcs/checksums.sha256` | ✅ |
 | 7 | Write-up for both experts and non-experts | `ancestry_pcs/README.md` has plain-language and technical sections | ✅ |
-| 8 | The result holds on real, open data | 1000 Genomes run: with PCs, λGC 0.95–1.05 and zero false genome-wide hits; relatedness removes < 5% of people; a second full run reproduces `results/ancestry_pcs_1000g/checksums.sha256` | ✅ numbers; ⏳ second-run reproducibility pending |
+| 8 | The result holds on real, open data | 1000 Genomes run: with PCs, λGC 0.95–1.05 and zero false genome-wide hits; relatedness removes < 5% of people; a second full run reproduces `results/ancestry_pcs_1000g/checksums.sha256` | ✅ |
 
 Criteria 1–7 use the simulation and run in about a minute. Criterion 8 needs the 1000 Genomes download and about 40 minutes per run. `check_done.py` checks its numbers whenever `results/ancestry_pcs_1000g/` exists. Its reproducibility part is the `diff` in `ancestry_pcs/README.md`.
 
