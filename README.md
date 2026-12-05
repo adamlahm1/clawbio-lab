@@ -1,32 +1,83 @@
-# clawbio-lab
+# clawbio-lab: ancestry-aware, rerunnable GWAS
 
-Setup and first demo runs of [ClawBio](https://github.com/ClawBio/ClawBio) 0.7.1, in preparation for the ClawBio hackathon (Track 3: Omics in under-represented populations, GWAS + PCA).
+A [ClawBio](https://github.com/ClawBio/ClawBio) hackathon project for **Track 3: Omics in under-represented populations**, challenge: *produce an association report another team can rerun and get the same numbers.*
 
-**Hackathon project:** see [`PROJECT.md`](PROJECT.md) for the brief, example data, starting skill and definition of done. [`ancestry_pcs/`](ancestry_pcs/README.md) computes ancestry PCs, runs the GWAS with and without them on a simulated mixed-ancestry cohort, and checks the results reproduce exactly.
+**In one sentence:** this project adds an ancestry-correction step to ClawBio's GWAS pipeline, shows on synthetic data with a known answer that the step removes ancestry-driven false hits, and makes the whole analysis rerun to identical numbers with one command.
 
-## Rebuild the environment (Linux x86_64)
+→ **[`PROJECT.md`](PROJECT.md)** has the brief, example data, starting ClawBio skill and definition of done.
+→ **[`ancestry_pcs/README.md`](ancestry_pcs/README.md)** has a plain-language explanation and the full method and results.
+
+## The problem
+
+When a GWAS pools people of different ancestries, DNA variants that are simply more common in one ancestry look linked to any trait that also differs between ancestries, for whatever reason. These are false alarms, and mixed-ancestry and under-represented groups are hit hardest. The standard fix is to compute each person's ancestry from their DNA (principal components, PCs) and adjust for it. ClawBio's `gwas-pipe` doesn't do this.
+
+## What this project does
+
+1. **Example data:** a simulated cohort with **no real people in it**. It has 1,580 individuals from three populations, an admixed group and 40 sibling pairs, 20,000 SNPs, and a trait confounded by ancestry. The true causal variants are known.
+2. **Ancestry PCs:**
+   - QC without a pooled Hardy–Weinberg filter.
+   - LD pruning.
+   - KING relatedness filtering.
+   - PCA on unrelated samples, with relatives projected onto the same axes.
+3. **The GWAS with and without PCs**, scored against the known truth.
+4. **A one-command rerun** that must reproduce the committed checksums exactly.
+
+## Current result
+
+| GWAS run | λGC (non-causal variants) | False genome-wide hits |
+|---|---|---|
+| Linear regression, no PCs | 18.54 | 5,618 |
+| ClawBio `gwas-pipe` as shipped (no PCs) | 1.33 | 11 |
+| ClawBio `gwas-pipe` + ancestry PCs | **1.01** | **0** |
+
+All 7 definition-of-done criteria in `PROJECT.md` pass, and a fresh rebuild reproduced every number byte for byte.
+
+## Quick start (Linux x86_64)
 
 ```bash
-./setup.sh
-source .venv/bin/activate
-export PATH="$PWD/tools/gwas-env/bin:$PATH"
+./setup.sh                          # once: pinned ClawBio, PLINK2, REGENIE + patch
+ancestry_pcs/run_all.sh             # full analysis, about 15 s, writes results/ancestry_pcs/
+ancestry_pcs/check_done.sh          # reruns twice and checks every done criterion
 ```
 
 `setup.sh` installs:
-- ClawBio and its Python dependencies into `.venv/`, pinned by `env/requirements.lock.txt`
-- PLINK 1.9, PLINK2 (2.0.0b1.post4) and REGENIE (4.1.3.1) from Bioconda into `tools/gwas-env/`, pinned by `env/gwas-env.explicit.txt`
-- the REGENIE example genotype files that the `gwas-pipe` demo needs, checked against `env/regenie_example.sha256`
-- the fixes in `patches/` to the installed ClawBio
+- ClawBio 0.7.1 and its Python dependencies into `.venv/`, pinned by `env/requirements.lock.txt`.
+- PLINK 1.9, PLINK2 (2.0.0b1.post4) and REGENIE (4.1.3.1) from Bioconda into `tools/gwas-env/`, pinned by `env/gwas-env.explicit.txt`.
+- The `gwas-pipe` demo files that the pip package omits.
+- The fixes in `patches/` to the installed ClawBio.
 
-A clean rebuild reproduced `output/gwas-pipe_20261205_073854/tables/gwas_results.tsv` byte for byte.
+To use ClawBio directly afterwards: `source .venv/bin/activate && export PATH="$PWD/tools/gwas-env/bin:$PATH"`.
 
-## Runs
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `PROJECT.md` | Brief, example data, starting skill, definition of done |
+| `ancestry_pcs/` | The project: `simulate.py`, `ancestry_pcs.py`, `compare.py`, run and check scripts, README |
+| `ancestry_pcs/example_data/` | The synthetic cohort, checksum-verified |
+| `results/ancestry_pcs/` | Committed results, figures and `checksums.sha256` |
+| `patches/` | Fix for ClawBio `gwas-pipe` (crash on PLINK BED input) |
+| `env/`, `setup.sh` | Pinned environment and rebuild script |
+| `output/` | Earlier ClawBio demo runs (see below) |
+
+## What's next
+
+- Run on **real human data**, e.g. 1000 Genomes. This needs that data host to be reachable.
+- Project PCs onto a **global reference panel** (1000 Genomes or SGDP), so PCs are comparable across studies.
+- Choose the **number of PCs from the data** instead of fixing it at 10.
+- Report the ClawBio bugs below upstream, starting with the `gwas-pipe` BED-input crash.
+
+## Background: earlier ClawBio demo runs
+
+These runs were made while getting to know ClawBio and choosing the project.
 
 | Folder | Command | What it is |
 |---|---|---|
 | `output/pharmgx_20261205_065756/` | `clawbio run pharmgx --demo` | Pharmacogenomics report on the Corpasome demo genome |
 | `output/gwas-pipe_20261205_073854/` | `clawbio run gwas-pipe --demo` | PLINK2 QC + REGENIE GWAS on REGENIE's example data (500 samples, 1,000 variants) |
 | `output/ancestry-pca_demo/` | `python <clawbio>/skills/claw-ancestry-pca/ancestry_pca.py --demo --output output/ancestry-pca_demo` | PCA on a synthetic 50-sample, 5-population VCF |
+
+A clean rebuild reproduced the `gwas-pipe` demo's `gwas_results.tsv` byte for byte.
 
 ## Issues found in ClawBio 0.7.1
 
@@ -36,10 +87,10 @@ A clean rebuild reproduced `output/gwas-pipe_20261205_073854/tables/gwas_results
 - `claw-ancestry-pca` is not registered with `clawbio run`.
 
 **gwas-pipe**
-- Crashes on any user-supplied BED input: the REGENIE results parser reads columns by fixed position, which only fits BGEN output. Fixed in `patches/gwas-pipe-parse-regenie-by-header.patch`.
+- Crashes on any user-supplied BED input: the REGENIE results parser reads columns by fixed position, which only fits BGEN output. **Fixed** in `patches/gwas-pipe-parse-regenie-by-header.patch`.
+- No ancestry PCs: the pipeline never computes them, and the demo covariates `V1–V3` are simulated. **Addressed by this project** (`ancestry_pcs/`).
 - REGENIE step 2 tests the raw genotypes, not the QC-filtered set.
-- The default pooled HWE filter (1e-6) removes ancestry-informative variants in mixed-ancestry cohorts (6.5% of variants in the `ancestry_pcs` simulation).
-- No ancestry PCs: the demo covariates `V1–V3` are simulated, and the pipeline never computes PCs.
+- The default pooled HWE filter (1e-6) removes ancestry-informative variants in mixed-ancestry cohorts: 6.5% of variants in this project's simulation.
 - `commands.sh` uses absolute, machine-specific paths and records no input checksums.
 
 **claw-ancestry-pca**
@@ -53,10 +104,4 @@ A clean rebuild reproduced `output/gwas-pipe_20261205_073854/tables/gwas_results
 - The terminal summary shows unassessed genes (HLA-B, HLA-A, G6PD, MT-RNR1) as "Normal".
 - The reproducibility bundle only calls `pharmgx_reporter.py` and pins no versions.
 
-## Hackathon idea (Track 3, rerunnable association report)
-
-1. Compute ancestry PCs properly (LD pruning, relatedness removal, projection onto 1000 Genomes or SGDP).
-2. Feed them into `gwas-pipe` as covariates; report λGC and top hits with and without PCs.
-3. Ship a bundle another team can rerun to identical numbers: relative paths, input checksums, a pinned environment and fixed seeds.
-
-*All results are research and educational outputs, not medical advice.*
+*All results are research and educational outputs, not medical advice. All project data is synthetic.*
