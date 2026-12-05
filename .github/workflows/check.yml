@@ -1,0 +1,27 @@
+# Definition of done on every pull request: rebuild the pinned environment,
+# rerun the analysis twice and compare it with the committed checksums
+# (criteria 1-7), then run the ancestry-gwas skill tests.
+name: check
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  definition-of-done:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Build pinned environment (ClawBio 0.7.1, PLINK2, REGENIE, patches)
+        run: ./setup.sh
+      - name: Definition of done (reproducibility + criteria)
+        run: ancestry_pcs/check_done.sh
+      - name: ancestry-gwas skill tests
+        run: |
+          .venv/bin/pip install -r env/requirements-dev.txt
+          PATH="$PWD/tools/gwas-env/bin:$PATH" .venv/bin/python -m pytest skills/ancestry-gwas/tests -v
