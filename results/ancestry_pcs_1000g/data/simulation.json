@@ -1,0 +1,32 @@
+{
+  "chroms": [
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
+  ],
+  "maf": 0.01,
+  "seed": 20261205,
+  "n_causal": 100,
+  "h2": 0.25,
+  "confounder_var": 0.15,
+  "confounder_shift": "{\"AFR\": 1.0, \"AMR\": 0.5, \"EAS\": -1.0, \"EUR\": 0.0, \"SAS\": -0.5}",
+  "null_window": 1000000,
+  "threads": 4,
+  "source": "1000 Genomes Phase 3 (release 20130502), GRCh37",
+  "n_samples": 2504,
+  "n_snps": 2294799,
+  "n_null": 1515992,
+  "samples_per_superpop": {
+    "AFR": 661,
+    "AMR": 347,
+    "EAS": 504,
+    "EUR": 503,
+    "SAS": 489
+  },
+  "allele_counted": "A1 (bim column 5)"
+}

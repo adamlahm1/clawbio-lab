@@ -20,25 +20,31 @@ The standard fix is to first work out each person's ancestry from their DNA, usi
 1. **Created a test group of 1,580 made-up people** from three ancestries, plus mixed-ancestry people and some siblings. Because I made them up, I know which 50 DNA positions truly affect the trait, so I can tell real discoveries from false alarms.
 2. **Worked out everyone's ancestry from their DNA** carefully. For example, I set siblings aside so close family doesn't distort the picture.
 3. **Ran the GWAS with and without the ancestry correction** and counted the false alarms.
+4. **Repeated it on real DNA** from the 1000 Genomes Project: 2,504 real people from 26 populations on five continents, including African-American, Afro-Caribbean, Mexican, Puerto Rican, Colombian and Peruvian groups. Real DNA has no trait measurements, so I added a made-up trait on top, again with a known answer.
 
 ### What I found
 
-| | False alarms |
-|---|---|
-| Basic analysis, no correction | 5,618 |
-| ClawBio's tool as it comes | 11 |
-| ClawBio's tool + my ancestry correction | **0** |
+| False alarms | Made-up people | Real 1000 Genomes DNA |
+|---|---|---|
+| Basic analysis, no correction | 5,618 | 659,746 |
+| ClawBio's tool as it comes | 11 | **3,368** |
+| ClawBio's tool + my ancestry correction | **0** | **0** |
 
-ClawBio's tool is already fairly good, but it still raises 11 false alarms. Adding the ancestry step brings that to zero. This matters most for mixed-ancestry and under-represented groups, who are most exposed to the problem.
+ClawBio's tool handles some of the problem itself, but on real, diverse DNA it still raises 3,368 false alarms. Adding the ancestry step brings that to zero. This matters most for mixed-ancestry and under-represented groups, who are most exposed to the problem.
+
+Real DNA also exposed a second problem. The standard way of spotting relatives assumes everyone comes from one population. On the real, mixed data it labelled **748 of 2,504 people (30%) as relatives**, which would have thrown them out of the ancestry step. I replaced it with a method that first accounts for ancestry: it finds the 15 genuinely related pairs and removes only 14 people.
 
 ### Why others can trust it
 Anyone can download the project, run one command, and get **exactly the same numbers**, down to the last digit. I tested this from scratch. That is the goal of Track 3's challenge.
 
-### A bonus
-I found and fixed a bug in ClawBio. Its GWAS tool crashed on the most common type of genetic data file, the PLINK format, but the bug was hidden because the built-in demo uses a different format.
+### Bonus fixes
+I found and fixed three problems in ClawBio's GWAS tool:
+- It crashed on the most common type of genetic data file, the PLINK format. The bug was hidden because the built-in demo uses a different format.
+- On real-sized data it ran out of memory.
+- It stopped any step that ran longer than 10 minutes.
 
 ### What's next
-- Try it on **real** human DNA data, not just the simulated group.
+- Run on a **full genome** and on a **cohort with real trait measurements**, not just a made-up trait.
 - Compare people against a **worldwide reference** of ancestries, not only against each other.
 
 The rest of this page gives the technical detail.
@@ -53,9 +59,18 @@ ancestry_pcs/check_reproducible.sh      # runs it twice; both must match the com
 
 A fresh copy of the repository, built with `setup.sh`, reproduced all 14 numeric outputs in `results/ancestry_pcs/checksums.sha256` byte for byte.
 
+Real data (about 3 GB download, about 40 minutes on 4 cores, needs `ftp.1000genomes.ebi.ac.uk`):
+
+```bash
+ancestry_pcs/run_1000g.sh               # downloads and checksum-verifies the inputs, writes results/ancestry_pcs_1000g/
+diff results/ancestry_pcs_1000g/checksums.sha256 <your output>/checksums.sha256
+```
+
+A second full run, to confirm the real-data checksums reproduce, is pending.
+
 ## Data: a simulated cohort with known truth
 
-Public reference data (1000 Genomes) is not reachable from the environment this was built in, and a simulation makes the answer checkable. `simulate.py` generates:
+A simulation makes the answer fully checkable. `simulate.py` generates:
 
 - **1,580 people:** three source populations (POP_A 736, POP_B 252, POP_C 262) diverged from a common ancestor at Fst 0.05, 0.10 and 0.15. There are also 330 admixed people with mixed ancestry proportions, standing in for an under-represented group, and 40 sibling pairs.
 - **20,000 independent SNPs** on 10 chromosomes. There is no linkage disequilibrium, so LD pruning has little to do here.
@@ -91,16 +106,68 @@ GWAS of the trait four ways, scored on the 19,999 variants tested in every run (
 
 Figures: `results/ancestry_pcs/pcs/pca.png`, `compare/qq.png`, `compare/chisq_vs_fst.png`.
 
-## Bug found and fixed in ClawBio 0.7.1
+## Real data: 1000 Genomes
 
-**`gwas-pipe` crashes on any user-supplied PLINK BED input.** `parse_regenie_output()` reads REGENIE columns by fixed position, which assumes the INFO column that REGENIE only writes for BGEN/PGEN input. With BED input every row is misread and skipped, and the Manhattan plot then fails with `ValueError: min() iterable argument is empty`. The bundled demo uses BGEN, which hides the problem.
+**Data:**
+- **Genotypes:** 1000 Genomes Phase 3 (release 20130502, GRCh37), chromosomes 15–22. That's 2,504 people from 26 populations in five super-populations (AFR 661, AMR 347, EAS 504, EUR 503, SAS 489), and 2,294,799 biallelic SNPs with MAF ≥ 1%.
+- **Integrity:** the downloads are checksum-verified against `ancestry_pcs/inputs_1000g.sha256`.
 
-`patches/01-gwas-pipe-parse-regenie-by-header.patch` makes the parser locate columns by header name. `setup.sh` applies it. With the patch the demo's results are byte-identical to before, and BED input works.
+**Trait:** 1000 Genomes has no trait measurements, so `prepare_1000g.py` simulates one on the real genotypes. It has three parts:
+- 100 causal SNPs with MAF ≥ 5% (25% of the variance)
+- a non-genetic shift by super-population (15%): AFR +1, AMR +0.5, EUR 0, SAS −0.5, EAS −1
+- noise
+
+Real genotypes carry linkage disequilibrium, so variants near a causal SNP are genuinely associated. Only variants more than 1 Mb from every causal SNP are counted as null (1,515,992 variants).
+
+### Relatedness on real data: KING fails, ancestry-adjusted kinship works
+
+The pipeline originally used PLINK2's KING-robust kinship with the standard 0.0884 cutoff. It flagged **748 of 2,504 people (30%)** as relatives, 11–53% of every population. KING-robust assumes one homogeneous population. On a variant set chosen across all continents, it overestimates kinship even within a single population:
+- Within CEU, CHB and YRI, median kinship between unrelated people was 0.07–0.08 instead of about 0.
+- With variants chosen within CEU alone, the median fell to 0.03 and nobody crossed the cutoff.
+
+The default is now an ancestry-adjusted, PC-Relate-style estimator, which measures kinship against each person's ancestry-predicted allele frequencies. On 1000 Genomes:
+- Median kinship between unrelated people is −0.0002.
+- It finds 15 related pairs: 12 first-degree and 3 second-degree.
+- The pairs fall in the populations known to contain cryptic relatives: ASW (6 pairs), GIH (3), STU (2), LWK (2), ACB (1), and one STU–ITU pair.
+- Only 14 people are removed before PCA.
+
+The list is in `results/ancestry_pcs_1000g/pcs/related_pairs.tsv`.
+
+A pooled HWE filter at 1e-6 would remove **468,576 of 1,310,109 variants (36%)**, almost all for a heterozygote deficit, which is the signature of pooling populations.
+
+### Results
+
+Scored on all 2,294,799 variants (Bonferroni threshold 2.18e-8):
+
+| Run | λGC (null) | False positives, Bonferroni | False positives, P < 1e-5 | Causal found (of 100) | ρ(χ², Fst), null |
+|---|---|---|---|---|---|
+| PLINK2 linear, no PCs | **56.63** | **659,746** | 869,296 | 48 | 0.72 |
+| PLINK2 linear + PC1–10 | 0.99 | 0 | 2 | 5 | 0.00 |
+| ClawBio gwas-pipe (REGENIE), no PCs | **2.19** | **3,368** | 23,479 | 7 | 0.23 |
+| ClawBio gwas-pipe (REGENIE) + PC1–10 | 0.95 | 0 | 2 | 3 | −0.01 |
+
+- **Real continental structure is far stronger than the simulation's.** Without PCs, ClawBio's pipeline reports 3,368 false genome-wide hits on real data (11 in simulation).
+- **With ancestry PCs, there are no false positives in either model.** The association statistic no longer tracks Fst.
+- **With PCs, REGENIE is slightly deflated (λ 0.95).** That is conservative, and it's worth checking with more chromosomes or fewer PCs.
+- **Power is low (3–7 of 100 causal SNPs)**, as expected for 2,504 people with 100 causal variants sharing 25% heritability.
+
+The REGENIE runs use `--step1-bsize 1000` and `--cmd-timeout 3600`. Both are needed at this scale (see below), and both runs use the same settings.
+
+Figures: `results/ancestry_pcs_1000g/pcs/pca.png`, `compare/qq.png`, `compare/chisq_vs_fst.png`.
+
+## Bugs found and fixed in ClawBio 0.7.1
+
+`setup.sh` applies all three patches in order. With them, the demo's results are byte-identical to before, and the default behaviour is unchanged apart from the BED-input fix.
+
+1. **`gwas-pipe` crashes on any user-supplied PLINK BED input.** `parse_regenie_output()` reads REGENIE columns by fixed position, which assumes the INFO column that REGENIE only writes for BGEN/PGEN input. With BED input every row is misread and skipped, and the Manhattan plot then fails with `ValueError: min() iterable argument is empty`. The bundled demo uses BGEN, which hides the problem. `patches/01-gwas-pipe-parse-regenie-by-header.patch` locates columns by header name.
+2. **`gwas-pipe` runs out of memory at cohort scale.** REGENIE step 1 uses a fixed block size of 100. On 1000 Genomes (815,723 step-1 variants) that makes 8,161 blocks, and level 1 needs a matrix about 40,800 on a side (about 13 GB); the run was killed on a 15 GB machine. `patches/02-gwas-pipe-expose-block-sizes.patch` adds `--step1-bsize` and `--step2-bsize` (defaults unchanged). REGENIE recommends 1000.
+3. **`gwas-pipe` kills every command after 600 seconds.** REGENIE step 1 on 1000 Genomes needs about 12 minutes on 4 cores. `patches/03-gwas-pipe-configurable-timeout.patch` adds `--cmd-timeout` (default 600; 0 means no limit).
 
 **Also noted, not changed:** REGENIE step 2 is given the raw genotype file, not the QC-filtered one. Variants removed by QC are still tested and reported.
 
 ## Limits and next steps
 
-- **Simulated data:** no LD, no assortative mating, and fixed effect sizes across ancestries. The next step is real data (1000 Genomes, or a cohort with under-represented groups), which needs the 1000 Genomes FTP host allowed in the environment.
+- **The real-data trait is simulated.** The genotypes are real, but the trait is made up so the truth is known. Effect sizes are the same in every ancestry. The next step is a cohort with real trait measurements and under-represented groups.
+- **Only chromosomes 15–22 of 1000 Genomes.** A whole-genome run would give REGENIE's step 1 a fuller polygenic model and may change the slight deflation seen with PCs.
 - **PCs are computed within the cohort.** Projecting onto a reference panel (1000 Genomes or SGDP, as `claw-ancestry-pca` describes but does not do) would give PCs comparable across studies.
-- **The number of PCs is fixed at 10.** Choosing it from the data (e.g. Tracy-Widom or the scree) would be more principled; here two PCs carry the signal.
+- **The number of PCs is fixed at 10.** Choosing it from the data (e.g. Tracy-Widom or the scree) would be more principled; in the simulation two PCs carry the signal; in 1000 Genomes about four do.

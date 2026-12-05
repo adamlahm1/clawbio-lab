@@ -69,6 +69,17 @@ nopc = comp.loc["regenie_noPC"]
 check("5 The report shows the problem without PCs", nopc["false_pos_bonferroni"] > 0,
       f"without PCs: lambda {nopc['lambda_gc_null']}, false positives {nopc['false_pos_bonferroni']}")
 
+# 8. Real data (only if the 1000 Genomes results are present)
+REAL = ROOT / "results" / "ancestry_pcs_1000g"
+if (REAL / "compare" / "comparison.tsv").exists():
+    rc = pd.read_csv(REAL / "compare" / "comparison.tsv", sep="\t").set_index("run").loc["regenie_PC"]
+    rs = json.loads((REAL / "pcs" / "summary.json").read_text())
+    frac_removed = rs["n_related_removed"] / rs["n_samples_input"]
+    check("8 Real 1000 Genomes data: PCs remove confounding; relatedness sane",
+          0.95 <= rc["lambda_gc_null"] <= 1.05 and rc["false_pos_bonferroni"] == 0 and frac_removed < 0.05,
+          f"lambda {rc['lambda_gc_null']}, false positives {rc['false_pos_bonferroni']}, "
+          f"{rs['n_related_removed']}/{rs['n_samples_input']} removed as relatives (reproducibility: see README)")
+
 # 7. Documentation
 readme = (ROOT / "ancestry_pcs" / "README.md").read_text()
 check("7 Plain-language and technical write-up present",
