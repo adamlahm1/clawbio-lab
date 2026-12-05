@@ -3,7 +3,7 @@
 **ClawBio hackathon · Track 3: Omics in under-represented populations**
 **Challenge:** produce an association report another team can rerun and get the same numbers.
 
-Next steps for the team: see [`ROADMAP.md`](ROADMAP.md).
+Hackathon plan and next steps for the team: see [`ROADMAP.md`](ROADMAP.md).
 
 ## 1. Brief
 

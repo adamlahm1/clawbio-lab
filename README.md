@@ -68,7 +68,7 @@ To use ClawBio directly afterwards: `source .venv/bin/activate && export PATH="$
 
 ## What's next
 
-→ **[`ROADMAP.md`](ROADMAP.md)** has the full team plan: who does what, phases, deliverables and done criteria. In short:
+→ **[`ROADMAP.md`](ROADMAP.md)** has the hackathon plan (3 people × 3 hours) and what comes after. Longer term:
 
 - Run on a **cohort with real trait measurements** and on the **whole genome**.
 - Project PCs onto a **global reference panel** (1000 Genomes or SGDP), so PCs are comparable across studies.

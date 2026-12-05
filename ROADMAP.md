@@ -1,141 +1,85 @@
-# Roadmap: from hackathon project to a ClawBio skill
+# Hackathon plan: 3 people × 3 hours, submission tomorrow
 
-**Goal:** turn `ancestry_pcs/` into an ancestry-aware GWAS skill that ClawBio ships, that works on real cohorts with under-represented and admixed groups, and whose numbers another team can reproduce on any machine.
+**Goal for tomorrow:** submit what we already have, which works (see [`PROJECT.md`](PROJECT.md)). Add three things that make the submission stronger for Track 3:
 
-**Where we are now** (see [`PROJECT.md`](PROJECT.md)):
-- The method works. On simulated data and on real 1000 Genomes genotypes, ancestry PCs take ClawBio `gwas-pipe` from 11 and 3,368 false genome-wide hits respectively to 0.
-- Relatedness uses an ancestry-adjusted estimator, because KING flagged 30% of 1000 Genomes as relatives.
-- Three patches fix `gwas-pipe` problems: BED input, memory, and timeout.
-- All 9 definition-of-done criteria pass. Results reproduce byte for byte, but only on one machine type so far.
+1. **Proof that another team gets the same numbers.** This is the challenge itself. So far we have only rerun it on our own machine.
+2. **A real ClawBio skill.** The judges should be able to run `--demo`.
+3. **One new result:** how many PCs are needed. It answers the obvious judge question "why 10?"
 
-**What isn't done yet:**
-- It's a set of scripts plus patches to an installed package, not a ClawBio skill.
-- It has no unit tests and no CI.
-- It has only been tested on chromosomes 15–22, with a simulated trait.
-- Reproducibility across different machines hasn't been tested.
+Everything else waits until after the hackathon (see the end of this file). **No new methods tonight.**
 
 ---
 
 ## Who does what
 
-| | **You (project lead)** | **The team** |
+| Person | Role | 3-hour deliverable |
 |---|---|---|
-| Role | Own the scientific direction, the definition of done and the relationship with ClawBio upstream | Build, test and validate |
-| Decides | Which phase comes next, what "done" means, what gets proposed upstream | How to implement, within the definition of done |
-| Reviews | Every PR that changes a number in `results/` or a definition-of-done criterion | Each other's code PRs |
+| **P1 (you, lead)** | Submission and story | The submission text, a 3-minute demo, the final merge, two ClawBio bug reports |
+| **P2** | Engineering | `ancestry-gwas` packaged as a ClawBio skill with `--demo`, plus CI |
+| **P3** | Validation | An independent rerun in a fresh environment, plus the number-of-PCs result |
 
-Suggested split for a team of 3–5:
-- **A, skill and engineering:** packaging, CI, tests, upstream PRs.
-- **B, methods:** relatedness, number of PCs, reference projection, binary traits.
-- **C, data and validation:** 1000 Genomes whole genome, a second public dataset, cross-machine reproducibility.
-- **D, report and docs** (optional): per-ancestry reporting and the plain-language output.
+### P1: submission and story (you)
 
----
-
-## Ground rules (from day one)
-
-1. **Every change goes through a PR.** Use one branch per task and **squash merge** into `main`.
-2. **CI must pass before merging.** Phase 0 sets up CI to run the simulation, `check_done.py` and the unit tests.
-3. **A PR that changes any number** in `results/` must:
-   - regenerate the results with the run script;
-   - commit the new `checksums.sha256`;
-   - explain in the PR description why the numbers moved.
-4. **No patient data in the repository, ever.** Use synthetic or open-access data only. Large or generated files stay out of git: the run scripts regenerate them and checksums pin them.
-5. **Report failures as findings.** If a method fails on a population, that's a Track 3 result. Write it up; don't tune it away.
-
----
-
-## Phase 0: Set up the team (week 1, mostly you)
-
-| Task | Owner | Done when |
+| Time | Task | Done when |
 |---|---|---|
-| Delete the merged branches `ancestry-pcs` and `real-data-1000g` on GitHub | You | Only `main` remains |
-| Give the team access to the repo and the `clawbio-lab` cloud environment (it can reach 1000 Genomes, and its setup script runs `./setup.sh`) | You | A teammate starts a fresh session and `ancestry_pcs/check_done.sh` passes, which also proves the setup script |
-| Turn this roadmap into GitHub issues, one per task, labelled by phase | You | Issues exist, each with an owner |
-| **CI:** a GitHub Actions workflow that runs `setup.sh` and `ancestry_pcs/check_done.sh` on every PR (simulation only, about 3 minutes) | A | A PR that breaks a criterion turns red |
-| `CONTRIBUTING.md`: how to run, the branch and PR rules above, how to regenerate results | A | Merged |
+| 0:00–0:15 | **Kick-off.** Everyone reads `PROJECT.md` and this plan. Delete the old branches `ancestry-pcs` and `real-data-1000g` on GitHub. Give P2 and P3 access to the repo and the `clawbio-lab` cloud environment | P2 and P3 have each started a session |
+| 0:15–1:30 | **Submission write-up**, built from the `PROJECT.md` sections:<br>• problem, in 2 sentences<br>• results table (both datasets)<br>• the KING finding (748 vs 14 people removed)<br>• how to rerun<br>• definition of done<br>• limitations<br>Leave placeholders for P3's two results | A draft is ready to paste into the submission form |
+| 1:30–1:45 | **Mid-point check** with P2 and P3: what's working, and what to cut | Scope is frozen |
+| 1:45–2:30 | **Demo script and figures:**<br>• `pca.png`<br>• `qq.png`<br>• the results table<br>• the one-line rerun<br>Record or rehearse a 3-minute walkthrough | Demo rehearsed once, under 3 minutes |
+| 2:30–2:45 | **File 2 issues on ClawBio**, using `README.md` → "Issues found":<br>• `gwas-pipe` BED-input crash<br>• no ancestry PCs and pooled HWE filtering<br>Link them in the submission | Issue links in the submission |
+| 2:45–3:00 | **Code freeze, merge, submit.** Merge P2's and P3's pull requests (squash), fill in P3's numbers, run the final check | Submitted ✅ |
 
----
+### P2: ClawBio skill and CI
 
-## Phase 1: Make it a real ClawBio skill (weeks 1–3)
-
-The goal is that `clawbio run ancestry-gwas --demo` works from a plain `pip install`.
-
-| Task | Owner | Done when |
+| Time | Task | Done when |
 |---|---|---|
-| **Report the bugs upstream** to ClawBio/ClawBio, one issue each with a minimal reproduction:<br>• `gwas-pipe` BED-input crash<br>• `gwas-pipe` out of memory at cohort scale (fixed step-1 block size)<br>• `gwas-pipe` 600 s timeout<br>• `gwas-pipe` step 2 tests the raw, not QC-filtered, genotypes<br>• `gwas-pipe` pooled HWE filter (removes 36% of 1000 Genomes)<br>• missing demo files in the pip package<br>• `claw-ancestry-pca` documentation doesn't match its code<br>• pharmgx MTHFR mislabel and count mismatches | You | Issues filed and linked from `README.md` |
-| **Upstream the three patches** as PRs to ClawBio, each with a test. That lets us delete `patches/` | A | PRs open; `patches/` removed once released |
-| **Package `ancestry_pcs` as a ClawBio skill:** `SKILL.md`, a script, a demo using `example_data/`, and an entry in ClawBio's catalog. Start from ClawBio's skill template (`clawbio:new-skill` / `skill-builder`) | A | `clawbio run ancestry-gwas --demo` runs and passes ClawBio's conformance checks |
-| **One command for the whole flow:** `--auto-pcs` computes PCs, then runs `gwas-pipe` with them, so users can't forget the PC step | A + B | Demo and simulation results are identical to the current scripts' |
-| **Unit tests (pytest):**<br>• `read_bed` round-trips `write_bed`<br>• `pcrelate_kinship` gives ≈0.25 for siblings and ≈0 for unrelated people, on a tiny fixture<br>• `greedy_remove` is deterministic<br>• the REGENIE parser handles BED and BGEN headers | A | Tests run in CI in under 1 minute |
+| 0:15–0:45 | Run `./setup.sh` and `ancestry_pcs/check_done.sh`. Read ClawBio's skill template (`clawbio:new-skill` or `skill-builder`) and one existing skill, e.g. `gwas-pipeline` | You can run the existing pipeline |
+| 0:45–2:00 | **Package the skill** in `skills/ancestry-gwas/`:<br>• `SKILL.md`, from the template: what it does, inputs, outputs, limits<br>• one entry script that runs `ancestry_pcs.py` and then `compare.py`<br>• `--demo` runs on `ancestry_pcs/example_data/`<br>Don't rewrite the science: call the existing scripts | `--demo` runs end to end and writes the report folder |
+| 2:00–2:30 | **CI:** add `.github/workflows/check.yml` that runs `./setup.sh` and `ancestry_pcs/check_done.sh` on every pull request (simulation only, about 5 minutes) | The CI check is green on your pull request |
+| 2:30–2:45 | Open the pull request, and add the skill's run command to `README.md` → Quick start | Pull request ready for P1 |
 
-**Phase 1 is done when** a fresh `pip install` plus one `clawbio run` command reproduces the simulation results, and CI is green.
+**Cut if short on time:** cut CI first; the skill matters more. If the skill's `--demo` doesn't work by 2:00, ship `SKILL.md` plus a wrapper script and say so.
 
----
+### P3: independent rerun and number of PCs
 
-## Phase 2: Make the method robust (weeks 2–5, in parallel with Phase 1)
-
-These are listed in priority order.
-
-| Task | Owner | Why | Done when |
-|---|---|---|---|
-| **1. Choose the number of PCs from the data** (Tracy-Widom test or scree, with a λGC check across 2–20 PCs) instead of fixing 10 | B | The simulation needs 2 PCs and 1000 Genomes about 4. Too many PCs costs power; too few leaves confounding | The chosen number is reported, and a table of λ and false positives against the number of PCs is in the report |
-| **2. Explain and fix the λ = 0.95 deflation** seen with PCs + REGENIE on 1000 Genomes. Test whole genome, fewer PCs, and PCs in step 1 only | B + C | Deflation means lost power, and it currently sits on the edge of the 0.95–1.05 criterion | λ is inside 0.97–1.03, or the cause is documented |
-| **3. Iterative relatedness (PC-AiR + PC-Relate):** fit PCs on unrelated people only, then re-estimate kinship. Today relatives are included in the first PCA | B | Large families or many relatives can bend the first PCs | Kinship estimates are unchanged or better on 1000 Genomes; the simulation's 40 pairs are still exact |
-| **4. HWE per population** (or skipped), and REGENIE step 2 on the QC-filtered set | B | The pooled HWE filter deletes ancestry-informative variants; step 2 currently tests variants that failed QC | A switch in the skill, with the effect reported |
-| **5. Binary traits** (case-control, Firth): simulate ascertainment that differs by site or ancestry | B | Most disease GWAS are case-control, and confounding behaves differently there | A binary version of the simulation and of 1000 Genomes, both meeting criterion 4 |
-| **6. Exclude long-range LD regions** (HLA on chr6, the chr8 inversion, 17q21.31) before PCA | B | Needed once we run the whole genome; otherwise a PC can capture one region instead of ancestry | Applied automatically for GRCh37 and GRCh38 |
-
-**Phase 2 is done when** every item is either merged with tests, or written up as a documented limitation.
-
----
-
-## Phase 3: Validate on more real data (weeks 4–7)
-
-| Task | Owner | Done when |
+| Time | Task | Done when |
 |---|---|---|
-| **1000 Genomes, whole genome** (22 autosomes). Budget about 15 GB download, hours of compute and 15+ GB RAM; switch to PLINK 2 `.pgen` for speed | C | Results and checksums committed; runtime and memory documented |
-| **A second, more diverse open panel:** HGDP + 1000 Genomes (gnomAD release). It adds Middle Eastern, Oceanian and Native American groups, which are under-represented in 1000 Genomes | C | Same comparison table, plus per-region results |
-| **Project onto a reference panel:** compute PCs on the reference, then project the study cohort onto them, so PCs are comparable across studies. This is what `claw-ancestry-pca`'s documentation promises | B + C | A study cohort projected onto 1000 Genomes PCs; the GWAS results match within-cohort PCs |
-| **Reproducibility across machines:** run on a second machine type (different CPU or BLAS). Floating-point results may differ in the last digits, so add a tolerance check (e.g. abs. diff < 1e-8 on effect sizes and P-values) alongside the exact checksums | C | Documented: exact on the same machine type, within tolerance across types, with the tolerance check in CI |
-| **A real trait, if access allows.** Open options are limited; check what open-access cohorts with phenotypes the team can use. UK Biobank, All of Us and H3Africa need applications, so start early if wanted | You | A decision recorded: which dataset, or why none |
+| 0:15–0:30 | **Start the independent rerun first, because it runs in the background.** Start a **new** cloud session on the `clawbio-lab` environment, so nothing is shared with our earlier runs. In it, run `./setup.sh`, then `ancestry_pcs/check_done.sh`, then `ancestry_pcs/run_1000g.sh` (about 40 minutes, about 3 GB download) | Runs started |
+| 0:30–1:45 | **Number-of-PCs sweep:** write `ancestry_pcs/pc_sweep.py`. For k = 0 to 10, run the PLINK2 `--glm` with PC1 to PCk; reuse `covar_subset()`, `plink_glm()` and `score()` from `compare.py`. Write `pc_sweep.tsv` (k, λGC, false positives, causal variants found) and `pc_sweep.png` (λ against k). Run it on the simulation (seconds) | Table and plot for the simulation |
+| 1:45–2:30 | Run the sweep on the 1000 Genomes data from the fresh session (PLINK2 only, a few minutes per k). If short on time, run k = 0, 2, 4, 6 and 10 | Table and plot for 1000 Genomes |
+| 2:30–2:45 | Compare the fresh session's `checksums.sha256` with the committed ones (`sha256sum -c`) for both datasets. Write 3 lines in `ancestry_pcs/README.md`: "Independent rerun: X of 14 files identical". Add the sweep result as well, e.g. "λ reaches about 1 at k = 2 (simulation) and k = 4 (1000 Genomes)". Open the pull request | Pull request ready for P1 |
+
+**If the checksums don't match**, that's still a result. Use `diff` on `comparison.tsv`: if the numbers agree to 4 decimal places, report "numerically identical, not byte-identical", and why. Don't hide it.
+
+**Cut if short on time:** cut the 1000 Genomes sweep first. The fresh-session rerun on the simulation is the must-have.
 
 ---
 
-## Phase 4: Report for under-represented groups (weeks 6–8)
+## Rules for tonight
 
-| Task | Owner | Done when |
-|---|---|---|
-| **Per-ancestry results in the report:** λ, false positives and power by super-population and for admixed groups, not just pooled | D | The report has a per-group table; differences are flagged automatically |
-| **Plain-language summary** generated with each run (as in `ancestry_pcs/README.md`) | D | Every run produces one |
-| **Portable environment:** a container (Docker or Apptainer) or `conda-lock` file, so the run doesn't depend on this cloud environment | A | A different team reproduces the 1000 Genomes checksums from the container |
-| **Hackathon submission:** brief, demo, results, limitations | You | Submitted |
+1. **One branch and one pull request per person.** P1 squash merges at 2:45. Don't push to `main`.
+2. **Don't change existing results.** `results/` and its checksums stay as committed. New outputs go into new files.
+3. **Code freeze at 2:30.** After that, only docs and fixes to the submission.
+4. **No patient data.** Synthetic data or 1000 Genomes only.
+5. **Stuck for 20 minutes? Say so** in the team chat, and P1 decides whether to cut the task.
 
----
+## What we submit
 
-## Timeline at a glance
-
-```
-Week:      1    2    3    4    5    6    7    8
-Phase 0  ████
-Phase 1  ███████████████
-Phase 2       ████████████████████
-Phase 3                 ████████████████
-Phase 4                           ███████████
-```
-
-## Risks
-
-| Risk | Mitigation |
+| Item | Where |
 |---|---|
-| ClawBio upstream is slow to accept patches | Keep `patches/` and `setup.sh` working until releases include the fixes; pin the ClawBio version |
-| Whole-genome runs exceed memory or time on the cloud machines | Use `.pgen`, REGENIE `--lowmem`, and run chromosomes in parallel; budget runs before starting Phase 3 |
-| Checksums differ across machines | Phase 3 adds tolerance checks; keep exact checksums for the same machine type |
-| No open cohort with real traits | Report this clearly; the semi-synthetic design still tests confounding with known truth |
-| Scope creep (local ancestry, Tractor, multi-ancestry meta-analysis) | Park these in a "Later" issue label; they belong to a next version |
+| Short brief | `PROJECT.md` §1 plus the submission text |
+| Example data | `ancestry_pcs/example_data/` (synthetic) and 1000 Genomes (public, checksum-pinned) |
+| ClawBio skill | `skills/ancestry-gwas/` (P2), built on `gwas-pipe` plus our 3 fixes |
+| Definition of done | `PROJECT.md` §4. All criteria pass, plus P3's independent rerun |
+| Rerun | `./setup.sh && ancestry_pcs/check_done.sh` |
 
-## Later (not in this roadmap)
+## After the hackathon (not tonight)
 
-- Local-ancestry-aware association for admixed people (e.g. Tractor).
-- Multi-ancestry meta-analysis across separately analysed groups.
-- Polygenic-score transfer across ancestries. That's Track 3's other challenge, and it could reuse this data and these PCs.
+- Get the 3 `gwas-pipe` patches accepted into ClawBio, then drop `patches/`.
+- Choose the number of PCs automatically, using P3's sweep as the starting point.
+- Explain the λ = 0.95 deflation on 1000 Genomes with REGENIE + PCs.
+- Iterative relatedness (PC-AiR + PC-Relate).
+- Case-control traits; HWE filtering per population.
+- Whole genome; HGDP + 1000 Genomes; PCs projected onto a reference panel.
+- Per-ancestry reporting; a container, so reruns don't depend on our cloud environment.
+- Unit tests for `read_bed`, `pcrelate_kinship`, `greedy_remove` and the REGENIE parser.
