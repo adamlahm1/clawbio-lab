@@ -4,6 +4,45 @@ ClawBio hackathon, Track 3 (Omics in under-represented populations), challenge: 
 
 ClawBio's `gwas-pipe` never computes ancestry principal components, and `claw-ancestry-pca` doesn't feed anything downstream. This folder adds the missing step and measures, against a known truth, what happens to a GWAS in a mixed-ancestry cohort with and without it.
 
+## In plain terms
+
+### The idea
+A GWAS scans thousands of DNA positions to find which ones are linked to a trait, like height or disease risk.
+
+Mixing people from different ancestries causes a trap. Some DNA positions are simply more common in one ancestry than another. If the trait also differs between those groups, for any reason such as diet, environment or healthcare access, those positions look linked to the trait even though they do nothing. They are **false alarms**.
+
+**An analogy:** imagine studying what makes people tall, using a mix of people from two countries. One country happens to be taller on average and also happens to drink more tea. Your study would "discover" that tea makes you tall. The real explanation is which country people come from, not tea.
+
+### The fix
+The standard fix is to first work out each person's ancestry from their DNA, using a technique called **PCA**. You then tell the analysis to account for it, which is like saying "compare people within the same background". ClawBio's GWAS tool doesn't do this step. That's the gap this project fills.
+
+### What I did
+1. **Created a test group of 1,580 made-up people** from three ancestries, plus mixed-ancestry people and some siblings. Because I made them up, I know which 50 DNA positions truly affect the trait, so I can tell real discoveries from false alarms.
+2. **Worked out everyone's ancestry from their DNA** carefully. For example, I set siblings aside so close family doesn't distort the picture.
+3. **Ran the GWAS with and without the ancestry correction** and counted the false alarms.
+
+### What I found
+
+| | False alarms |
+|---|---|
+| Basic analysis, no correction | 5,618 |
+| ClawBio's tool as it comes | 11 |
+| ClawBio's tool + my ancestry correction | **0** |
+
+ClawBio's tool is already fairly good, but it still raises 11 false alarms. Adding the ancestry step brings that to zero. This matters most for mixed-ancestry and under-represented groups, who are most exposed to the problem.
+
+### Why others can trust it
+Anyone can download the project, run one command, and get **exactly the same numbers**, down to the last digit. I tested this from scratch. That is the goal of Track 3's challenge.
+
+### A bonus
+I found and fixed a bug in ClawBio. Its GWAS tool crashed on the most common type of genetic data file, the PLINK format, but the bug was hidden because the built-in demo uses a different format.
+
+### What's next
+- Try it on **real** human DNA data, not just the simulated group.
+- Compare people against a **worldwide reference** of ancestries, not only against each other.
+
+The rest of this page gives the technical detail.
+
 ## Rerun it
 
 ```bash
