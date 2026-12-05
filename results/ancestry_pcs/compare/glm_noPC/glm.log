@@ -9,10 +9,10 @@ Options in effect:
 
 Hostname: vm
 Working directory: /home/user/clawbio-lab/results/ancestry_pcs/compare/glm_noPC
-Start time: Sat Dec  5 08:18:11 2026
+Start time: Sat Dec  5 09:45:08 2026
 
-Random number seed: 1796458691
-16087 MiB RAM detected, ~15327 available; reserving 8043 MiB for main
+Random number seed: 1796463908
+16087 MiB RAM detected, ~14959 available; reserving 8043 MiB for main
 workspace.
 Using 1 compute thread.
 1580 samples (0 females, 0 males, 1580 ambiguous; 1580 founders) loaded from
@@ -24,4 +24,4 @@ Calculating allele frequencies... done.
 --glm linear regression on phenotype 'Y': done.
 Results written to /home/user/clawbio-lab/results/ancestry_pcs/compare/glm_noPC/glm.Y.glm.linear .
 
-End time: Sat Dec  5 08:18:11 2026
+End time: Sat Dec  5 09:45:08 2026

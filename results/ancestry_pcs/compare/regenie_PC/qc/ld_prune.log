@@ -1,0 +1,28 @@
+PLINK v2.0.0-b.1.4 64-bit (7 Nov 2026)
+Options in effect:
+  --bfile /home/user/clawbio-lab/results/ancestry_pcs/compare/regenie_PC/qc/qc_filtered
+  --indep-pairwise 1000 100 0.9
+  --out /home/user/clawbio-lab/results/ancestry_pcs/compare/regenie_PC/qc/ld_prune
+
+Hostname: vm
+Working directory: /home/user/clawbio-lab/results/ancestry_pcs/compare/regenie_PC
+Start time: Sat Dec  5 09:45:13 2026
+
+Random number seed: 1796463913
+16087 MiB RAM detected, ~14898 available; reserving 8043 MiB for main
+workspace.
+Using up to 4 compute threads.
+1580 samples (0 females, 0 males, 1580 ambiguous; 1580 founders) loaded from
+/home/user/clawbio-lab/results/ancestry_pcs/compare/regenie_PC/qc/qc_filtered.fam.
+18706 variants loaded from
+/home/user/clawbio-lab/results/ancestry_pcs/compare/regenie_PC/qc/qc_filtered.bim.
+Note: No phenotype data present.
+Calculating allele frequencies... done.
+--indep-pairwise (3 compute threads): 0/18706 variants removed.
+Variant lists written to
+/home/user/clawbio-lab/results/ancestry_pcs/compare/regenie_PC/qc/ld_prune.prune.in
+and
+/home/user/clawbio-lab/results/ancestry_pcs/compare/regenie_PC/qc/ld_prune.prune.out
+.
+
+End time: Sat Dec  5 09:45:14 2026

@@ -2,16 +2,16 @@ PLINK v2.0.0-b.1.4 64-bit (7 Nov 2026)
 Options in effect:
   --bfile logs/qc
   --extract logs/prune.prune.in
-  --king-cutoff 0.0884
-  --out logs/king
+  --make-bed
+  --out logs/pruned
   --seed 1
   --threads 1
 
 Hostname: vm
 Working directory: /home/user/clawbio-lab/results/ancestry_pcs/pcs
-Start time: Sat Dec  5 08:18:07 2026
+Start time: Sat Dec  5 09:45:01 2026
 
-16087 MiB RAM detected, ~15340 available; reserving 8043 MiB for main
+16087 MiB RAM detected, ~15094 available; reserving 8043 MiB for main
 workspace.
 Using 1 compute thread.
 1580 samples (0 females, 0 males, 1580 ambiguous; 1580 founders) loaded from
@@ -20,10 +20,8 @@ logs/qc.fam.
 Note: No phenotype data present.
 --extract: 18882 variants remaining.
 18882 variants remaining after main filters.
---king-cutoff pass 1/1: Scanning for rare variants... done.
-0 variants handled by initial scan (18882 remaining).
---king-cutoff: 18882 variants processed.
---king-cutoff: Excluded sample IDs written to logs/king.king.cutoff.out.id ,
-and 1540 remaining sample IDs written to logs/king.king.cutoff.in.id .
+Writing logs/pruned.fam ... done.
+Writing logs/pruned.bim ... done.
+Writing logs/pruned.bed ... done.
 
-End time: Sat Dec  5 08:18:08 2026
+End time: Sat Dec  5 09:45:01 2026

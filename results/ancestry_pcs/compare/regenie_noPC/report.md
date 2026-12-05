@@ -1,6 +1,6 @@
 # GWAS Report — PLINK2 QC + REGENIE Association
 
-**Generated**: 2026-12-05 08:18:15 UTC
+**Generated**: 2026-12-05 09:45:13 UTC
 **Input**: /home/user/clawbio-lab/results/ancestry_pcs/sim/cohort
 **Trait**: Y (quantitative)
 **Mode**: Live

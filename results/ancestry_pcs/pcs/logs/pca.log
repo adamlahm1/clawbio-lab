@@ -3,7 +3,7 @@ Options in effect:
   --bfile logs/qc
   --extract logs/prune.prune.in
   --freq counts
-  --keep logs/king.king.cutoff.in.id
+  --keep logs/unrelated.id
   --out logs/pca
   --pca 10 allele-wts
   --seed 1
@@ -11,9 +11,9 @@ Options in effect:
 
 Hostname: vm
 Working directory: /home/user/clawbio-lab/results/ancestry_pcs/pcs
-Start time: Sat Dec  5 08:18:08 2026
+Start time: Sat Dec  5 09:45:05 2026
 
-16087 MiB RAM detected, ~15363 available; reserving 8043 MiB for main
+16087 MiB RAM detected, ~14828 available; reserving 8043 MiB for main
 workspace.
 Using 1 compute thread.
 1580 samples (0 females, 0 males, 1580 ambiguous; 1580 founders) loaded from
@@ -34,4 +34,4 @@ Extracting eigenvalues and eigenvectors... done.
 --pca: Eigenvectors written to logs/pca.eigenvec , and eigenvalues written to
 logs/pca.eigenval .
 
-End time: Sat Dec  5 08:18:09 2026
+End time: Sat Dec  5 09:45:06 2026

@@ -67,7 +67,7 @@ Every variant's true effect and Fst, and every person's ancestry, are saved in `
 
 1. **QC:** MAF ≥ 0.05, variant and sample missingness ≤ 2%. There is **no HWE filter**. In a pooled multi-ancestry cohort, HWE tests fail at exactly the variants that differ between ancestries (the Wahlund effect). Here a 1e-6 filter, gwas-pipe's default, would have removed **1,240 variants (6.5%)**.
 2. **LD pruning:** `--indep-pairwise 50 5 0.1`.
-3. **Relatedness:** KING kinship with `--king-cutoff 0.0884` (second degree). It removed exactly 40 samples, one from each sibling pair and no one else.
+3. **Relatedness:** ancestry-adjusted kinship in the style of PC-Relate (Conomos et al. 2016), with a second-degree cutoff of 0.0884. Each person's expected allele frequencies are predicted from their ancestry PCs, so shared ancestry isn't mistaken for family. It found exactly the 40 sibling pairs and removed one of each; median kinship between unrelated people was −0.0003. PLINK2's KING-robust is still available (`--kinship king`), but it fails on real multi-ancestry data (see the 1000 Genomes section).
 4. **PCA on the unrelated samples** (10 PCs, with allele weights).
 5. **Projection of every sample, relatives included,** onto those weights, so all samples get PCs on one scale. For the unrelated samples the projection reproduces the fitted PCs with |r| = 1.000.
 
@@ -80,7 +80,7 @@ GWAS of the trait four ways, scored on the 19,999 variants tested in every run (
 | Run | λGC (non-causal) | False positives, Bonferroni | False positives, P < 1e-5 | Causal found (of 50) | ρ(χ², Fst), non-causal |
 |---|---|---|---|---|---|
 | PLINK2 linear, no PCs | **18.54** | **5,618** | 6,211 | 17 | 0.67 |
-| PLINK2 linear + PC1–10 | 1.03 | 0 | 0 | 4 | 0.00 |
+| PLINK2 linear + PC1–10 | 1.04 | 0 | 0 | 4 | 0.00 |
 | ClawBio gwas-pipe (REGENIE), no PCs | 1.33 | **11** | 21 | 6 | 0.12 |
 | ClawBio gwas-pipe (REGENIE) + PC1–10 | 1.01 | 0 | 1 | 3 | 0.00 |
 

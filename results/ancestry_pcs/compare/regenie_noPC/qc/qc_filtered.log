@@ -1,0 +1,44 @@
+PLINK v2.0.0-b.1.4 64-bit (7 Nov 2026)
+Options in effect:
+  --bfile /home/user/clawbio-lab/results/ancestry_pcs/sim/cohort
+  --geno 0.02
+  --hwe 1e-06
+  --maf 0.01
+  --make-bed
+  --mind 0.02
+  --out /home/user/clawbio-lab/results/ancestry_pcs/compare/regenie_noPC/qc/qc_filtered
+
+Hostname: vm
+Working directory: /home/user/clawbio-lab/results/ancestry_pcs/compare/regenie_noPC
+Start time: Sat Dec  5 09:45:08 2026
+
+Random number seed: 1796463908
+16087 MiB RAM detected, ~14969 available; reserving 8043 MiB for main
+workspace.
+Using up to 4 compute threads.
+1580 samples (0 females, 0 males, 1580 ambiguous; 1580 founders) loaded from
+/home/user/clawbio-lab/results/ancestry_pcs/sim/cohort.fam.
+20000 variants loaded from
+/home/user/clawbio-lab/results/ancestry_pcs/sim/cohort.bim.
+Note: No phenotype data present.
+Calculating sample missingness rates... done.
+0 samples removed due to missing genotype data (--mind).
+1580 samples (0 females, 0 males, 1580 ambiguous; 1580 founders) remaining
+after main filters.
+Calculating allele frequencies... done.
+--geno: 0 variants removed due to missing genotype data.
+--hwe: 1240 variants removed due to Hardy-Weinberg exact test (founders only).
+54 variants removed due to allele frequency threshold(s)
+(--maf/--max-maf/--mac/--max-mac).
+18706 variants remaining after main filters.
+Writing
+/home/user/clawbio-lab/results/ancestry_pcs/compare/regenie_noPC/qc/qc_filtered.fam
+... done.
+Writing
+/home/user/clawbio-lab/results/ancestry_pcs/compare/regenie_noPC/qc/qc_filtered.bim
+... done.
+Writing
+/home/user/clawbio-lab/results/ancestry_pcs/compare/regenie_noPC/qc/qc_filtered.bed
+... done.
+
+End time: Sat Dec  5 09:45:08 2026

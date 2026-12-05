@@ -1,6 +1,6 @@
 # GWAS Report — PLINK2 QC + REGENIE Association
 
-**Generated**: 2026-12-05 08:18:19 UTC
+**Generated**: 2026-12-05 09:45:19 UTC
 **Input**: /home/user/clawbio-lab/results/ancestry_pcs/sim/cohort
 **Trait**: Y (quantitative)
 **Mode**: Live
@@ -15,16 +15,16 @@
 ## Association Results Summary
 
 - Total variants tested: 19999
-- Lambda GC: 1.0182
+- Lambda GC: 1.0110
 - Genome-wide significant (P < 5e-8): 2
-- Suggestive (P < 1e-5): 7
+- Suggestive (P < 1e-5): 6
 
 ## Lead Variants (P < 5e-8)
 
 | CHR | POS | ID | A1 | BETA | SE | P |
 |-----|-----|----|----|------|----|---|
-| 2 | 27100000 | snp2_27100000 | A | 0.4083 | 0.0339 | 2.56e-33 |
-| 8 | 8550000 | snp8_8550000 | A | -0.2836 | 0.0324 | 2.06e-18 |
+| 2 | 27100000 | snp2_27100000 | A | 0.4116 | 0.0340 | 1.02e-33 |
+| 8 | 8550000 | snp8_8550000 | A | -0.2819 | 0.0325 | 4.11e-18 |
 
 ## Methodology
 

@@ -17,7 +17,7 @@ When a GWAS pools people of different ancestries, DNA variants that are simply m
 2. **Ancestry PCs:**
    - QC without a pooled Hardy–Weinberg filter.
    - LD pruning.
-   - KING relatedness filtering.
+   - Ancestry-adjusted relatedness filtering, so shared ancestry isn't mistaken for family.
    - PCA on unrelated samples, with relatives projected onto the same axes.
 3. **The GWAS with and without PCs**, scored against the known truth.
 4. **A one-command rerun** that must reproduce the committed checksums exactly.
