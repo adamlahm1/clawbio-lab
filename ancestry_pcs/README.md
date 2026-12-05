@@ -121,7 +121,7 @@ Real genotypes carry linkage disequilibrium, so variants near a causal SNP are g
 
 ### Relatedness on real data: KING fails, ancestry-adjusted kinship works
 
-The pipeline originally used PLINK2's KING-robust kinship with the standard 0.0884 cutoff. It flagged **748 of 2,504 people (30%)** as relatives, 11–53% of every population. KING-robust assumes one homogeneous population. On a variant set chosen across all continents, it overestimates kinship even within a single population:
+The pipeline originally used PLINK2's KING-robust kinship with the standard 0.0884 cutoff. It flagged **748 of 2,504 people (30%)** as relatives, 11–53% of every population. KING-robust is designed to tolerate population structure, but it is biased upwards in admixed samples (Conomos et al. 2016). On a variant set chosen across all continents, it overestimates kinship even within a single population:
 - Within CEU, CHB and YRI, median kinship between unrelated people was 0.07–0.08 instead of about 0.
 - With variants chosen within CEU alone, the median fell to 0.03 and nobody crossed the cutoff.
 
