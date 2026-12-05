@@ -23,7 +23,8 @@ BASE=https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502
 export PATH="$ROOT/tools/gwas-env/bin:$PATH"
 PY="$ROOT/.venv/bin/python"
 GWAS_PIPE="$("$PY" -c 'import clawbio, os; print(os.path.dirname(clawbio.__file__))')/skills/gwas-pipeline/gwas_pipeline.py"
-grep -q "Columns are located by header name" "$GWAS_PIPE" || { echo "Run ./setup.sh first (ClawBio patch missing)" >&2; exit 1; }
+grep -q "Columns are located by header name" "$GWAS_PIPE" && grep -q -- "--step1-bsize" "$GWAS_PIPE" || \
+  { echo "Run ./setup.sh first (ClawBio patches missing)" >&2; exit 1; }
 
 echo "[0/3] 1000 Genomes inputs in $RAW"
 mkdir -p "$RAW"
@@ -49,7 +50,8 @@ echo "[2/3] Computing ancestry PCs"
 
 echo "[3/3] GWAS with and without PCs"
 "$PY" "$ROOT/ancestry_pcs/compare.py" --sim "$OUT/data" --pcs "$OUT/pcs" --out "$OUT/compare" \
-  --n-pcs "$N_PCS" --gwas-pipeline "$GWAS_PIPE" --threads 1
+  --n-pcs "$N_PCS" --gwas-pipeline "$GWAS_PIPE" --threads 1 \
+  --gwas-args "--step1-bsize 1000"   # REGENIE's recommended step-1 block size; the default 100 runs out of memory here
 
 {
   echo "clawbio $("$PY" -c 'import importlib.metadata as m; print(m.version("clawbio"))')"

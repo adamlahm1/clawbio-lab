@@ -87,7 +87,7 @@ A clean rebuild reproduced the `gwas-pipe` demo's `gwas_results.tsv` byte for by
 - `claw-ancestry-pca` is not registered with `clawbio run`.
 
 **gwas-pipe**
-- Crashes on any user-supplied BED input: the REGENIE results parser reads columns by fixed position, which only fits BGEN output. **Fixed** in `patches/gwas-pipe-parse-regenie-by-header.patch`.
+- Crashes on any user-supplied BED input: the REGENIE results parser reads columns by fixed position, which only fits BGEN output. **Fixed** in `patches/01-gwas-pipe-parse-regenie-by-header.patch`.
 - No ancestry PCs: the pipeline never computes them, and the demo covariates `V1–V3` are simulated. **Addressed by this project** (`ancestry_pcs/`).
 - REGENIE step 2 tests the raw genotypes, not the QC-filtered set.
 - The default pooled HWE filter (1e-6) removes ancestry-informative variants in mixed-ancestry cohorts: 6.5% of variants in this project's simulation.

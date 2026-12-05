@@ -95,7 +95,7 @@ Figures: `results/ancestry_pcs/pcs/pca.png`, `compare/qq.png`, `compare/chisq_vs
 
 **`gwas-pipe` crashes on any user-supplied PLINK BED input.** `parse_regenie_output()` reads REGENIE columns by fixed position, which assumes the INFO column that REGENIE only writes for BGEN/PGEN input. With BED input every row is misread and skipped, and the Manhattan plot then fails with `ValueError: min() iterable argument is empty`. The bundled demo uses BGEN, which hides the problem.
 
-`patches/gwas-pipe-parse-regenie-by-header.patch` makes the parser locate columns by header name. `setup.sh` applies it. With the patch the demo's results are byte-identical to before, and BED input works.
+`patches/01-gwas-pipe-parse-regenie-by-header.patch` makes the parser locate columns by header name. `setup.sh` applies it. With the patch the demo's results are byte-identical to before, and BED input works.
 
 **Also noted, not changed:** REGENIE step 2 is given the raw genotype file, not the QC-filtered one. Variants removed by QC are still tested and reported.
 

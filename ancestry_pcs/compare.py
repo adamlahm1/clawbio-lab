@@ -42,6 +42,8 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--n-pcs", type=int, default=10, help="How many PCs to use as covariates")
     p.add_argument("--gwas-pipeline", required=True, help="Path to ClawBio's gwas_pipeline.py")
     p.add_argument("--threads", type=int, default=1)
+    p.add_argument("--gwas-args", default="",
+                   help="Extra options for gwas-pipe, identical in both REGENIE runs (e.g. '--step1-bsize 1000')")
     return p.parse_args()
 
 
@@ -71,13 +73,15 @@ def plink_glm(sim: Path, out: Path, covar: Path | None, threads: int, log: list[
     return pd.DataFrame({"ID": df["ID"], "CHISQ": df["T_STAT"] ** 2, "P": df["P"]})
 
 
-def regenie_pipe(sim: Path, out: Path, covar: Path | None, script: str, log: list[str]) -> pd.DataFrame:
+def regenie_pipe(sim: Path, out: Path, covar: Path | None, script: str, log: list[str],
+                 extra: str = "") -> pd.DataFrame:
     if out.exists():
         shutil.rmtree(out)
     cmd = [sys.executable, script, "--bed", str(sim / "cohort"), "--pheno", str(sim / "pheno.txt"),
            "--trait", "Y", "--trait-type", "qt", "--output", str(out)]
     if covar:
         cmd += ["--covar", str(covar)]
+    cmd += shlex.split(extra)
     run(cmd, log, out.parent)
     df = pd.read_csv(out / "tables" / "gwas_results.tsv", sep="\t")
     return pd.DataFrame({"ID": df["ID"].astype(str), "CHISQ": df["CHISQ"], "P": df["P"]})
@@ -116,8 +120,8 @@ def main() -> None:
     results = {
         "glm_noPC": plink_glm(sim, out / "glm_noPC", None, a.threads, log),
         "glm_PC": plink_glm(sim, out / "glm_PC", covar, a.threads, log),
-        "regenie_noPC": regenie_pipe(sim, out / "regenie_noPC", None, a.gwas_pipeline, log),
-        "regenie_PC": regenie_pipe(sim, out / "regenie_PC", covar, a.gwas_pipeline, log),
+        "regenie_noPC": regenie_pipe(sim, out / "regenie_noPC", None, a.gwas_pipeline, log, a.gwas_args),
+        "regenie_PC": regenie_pipe(sim, out / "regenie_PC", covar, a.gwas_pipeline, log, a.gwas_args),
     }
 
     truth = pd.read_csv(sim / "truth_snps.tsv", sep="\t")

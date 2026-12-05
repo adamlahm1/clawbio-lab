@@ -8,8 +8,14 @@ Steps (all with PLINK2):
      the variants PCA needs. The number such a filter would remove is reported.
   2. LD pruning (--indep-pairwise) so PCs reflect genome-wide ancestry rather
      than a few high-LD regions.
-  3. Relatedness filtering with KING kinship (--king-cutoff). Close relatives
-     create their own PCs if left in.
+  3. Relatedness filtering. Close relatives create their own PCs if left in.
+     Default (--kinship pcrelate): ancestry-adjusted kinship in the style of
+     PC-Relate (Conomos et al. 2016). Each person's expected allele frequency
+     is predicted from their ancestry PCs, and kinship is measured against
+     that, so shared ancestry is not mistaken for family. Optional
+     (--kinship king): PLINK2 KING-robust, which assumes one homogeneous
+     population; on pooled multi-ancestry variant sets it inflates kinship
+     (in 1000 Genomes it flagged 30% of people as relatives).
   4. PCA on the unrelated, pruned set, saving per-allele weights.
   5. Projection of every sample, relatives included, onto those weights
      (--score), so all samples get PCs on one scale.
@@ -18,6 +24,7 @@ Outputs (in --out directory):
   pcs_covar.txt      FID IID PC1..PCk for every sample (REGENIE/PLINK covariate format)
   eigenval.tsv       eigenvalue and % variance per PC (of the unrelated PCA)
   related_removed.txt samples excluded from PCA fitting (projected afterwards)
+  related_pairs.tsv  pairs with kinship above the cutoff, with the estimate
   pca.png            PC1/PC2, PC2/PC3 and scree, coloured by --labels if given
   summary.json       counts at each step, parameters and tool versions
   logs/              PLINK2 logs; commands.sh lists every command run
@@ -44,6 +51,8 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--geno", type=float, default=0.02)
     p.add_argument("--mind", type=float, default=0.02)
     p.add_argument("--prune", default="50 5 0.1", help="--indep-pairwise window step r2")
+    p.add_argument("--kinship", choices=["pcrelate", "king"], default="pcrelate",
+                   help="Relatedness estimator (see above)")
     p.add_argument("--king-cutoff", type=float, default=0.0884,
                    help="Kinship above which one of a pair is removed (0.0884 = 2nd degree)")
     p.add_argument("--labels", help="Optional TSV with IID and a label column, used only to colour the plot")
@@ -102,16 +111,38 @@ def main() -> None:
     s["n_variants_after_pruning"] = count_lines(out / "logs/prune.prune.in")
 
     # 3. Relatedness
-    r.plink("--bfile", L + "qc", "--extract", L + "prune.prune.in", "--king-cutoff", str(a.king_cutoff),
-            "--out", L + "king")
-    kept = pd.read_csv(out / "logs/king.king.cutoff.in.id", sep=r"\s+")
-    removed = pd.read_csv(out / "logs/king.king.cutoff.out.id", sep=r"\s+")
+    s["relatedness_method"] = a.kinship
+    if a.kinship == "king":
+        r.plink("--bfile", L + "qc", "--extract", L + "prune.prune.in", "--king-cutoff", str(a.king_cutoff),
+                "--out", L + "king")
+        shutil.copy(out / "logs/king.king.cutoff.in.id", out / "logs/unrelated.id")
+        removed = pd.read_csv(out / "logs/king.king.cutoff.out.id", sep=r"\s+")
+        pairs = pd.DataFrame(columns=["IID1", "IID2", "KINSHIP"])
+    else:
+        r.plink("--bfile", L + "qc", "--extract", L + "prune.prune.in", "--make-bed", "--out", L + "pruned")
+        r.plink("--bfile", L + "pruned", "--pca", str(a.n_pcs), "--out", L + "pca_all")
+        fam = pd.read_csv(out / "logs/pruned.fam", sep=r"\s+", header=None, usecols=[0, 1], names=["FID", "IID"])
+        pcs_all = pd.read_csv(out / "logs/pca_all.eigenvec", sep="\t")
+        pc_mat = pcs_all.set_index(pcs_all.columns[1]).loc[fam["IID"], [f"PC{i + 1}" for i in range(a.n_pcs)]].to_numpy()
+        kin = pcrelate_kinship(read_bed(out / "logs/pruned.bed", len(fam), count_lines(out / "logs/pruned.bim")), pc_mat)
+        iu = np.triu_indices(len(fam), 1)
+        hit = kin[iu] > a.king_cutoff
+        pairs = pd.DataFrame({"IID1": fam["IID"].to_numpy()[iu[0][hit]], "IID2": fam["IID"].to_numpy()[iu[1][hit]],
+                              "KINSHIP": np.round(kin[iu][hit], 4)})
+        drop = greedy_remove(pairs)
+        removed = fam[fam["IID"].isin(drop)].rename(columns={"FID": "#FID"})
+        fam[~fam["IID"].isin(drop)].rename(columns={"FID": "#FID"}).to_csv(
+            out / "logs/unrelated.id", sep="\t", index=False)
+        off = kin[iu]
+        s["kinship_unrelated_median"] = round(float(np.median(off)), 4)
     removed.to_csv(out / "related_removed.txt", sep="\t", index=False)
-    s["n_unrelated_for_pca"] = len(kept)
+    pairs.sort_values(["IID1", "IID2"]).to_csv(out / "related_pairs.tsv", sep="\t", index=False)
+    s["n_related_pairs"] = len(pairs)
+    s["n_unrelated_for_pca"] = count_lines(out / "logs/unrelated.id", header=True)
     s["n_related_removed"] = len(removed)
 
     # 4. PCA on unrelated, pruned set, with allele weights and frequencies for projection
-    r.plink("--bfile", L + "qc", "--extract", L + "prune.prune.in", "--keep", L + "king.king.cutoff.in.id",
+    r.plink("--bfile", L + "qc", "--extract", L + "prune.prune.in", "--keep", L + "unrelated.id",
             "--freq", "counts", "--pca", str(a.n_pcs), "allele-wts", "--out", L + "pca")
     eigval = np.loadtxt(out / "logs/pca.eigenval")
 
@@ -156,6 +187,51 @@ def main() -> None:
     (out / "commands.sh").write_text("#!/usr/bin/env bash\n# Run from the output directory\nset -euo pipefail\n"
                                      + "\n".join(r.commands) + "\n")
     print(json.dumps({k: v for k, v in s.items() if k.startswith("n_")}, indent=2))
+
+
+def read_bed(path: Path, n: int, m: int) -> np.ndarray:
+    """PLINK 1 .bed -> (n samples, m variants) float32 counts of the .bim A1 allele, NaN = missing."""
+    bpv = (n + 3) // 4
+    raw = np.fromfile(path, dtype=np.uint8, offset=3).reshape(m, bpv)
+    lut = np.array([2.0, np.nan, 1.0, 0.0], dtype=np.float32)
+    codes = np.stack([(raw >> s) & 0b11 for s in (0, 2, 4, 6)], axis=2).reshape(m, bpv * 4)[:, :n]
+    return lut[codes].T
+
+
+def pcrelate_kinship(G: np.ndarray, pcs: np.ndarray) -> np.ndarray:
+    """Ancestry-adjusted kinship (PC-Relate style, Conomos et al. 2016).
+
+    mu_is = individual-specific allele frequency, from a linear regression of
+    genotype on ancestry PCs; kinship_ij = sum_s (g_is - 2mu_is)(g_js - 2mu_js)
+    / (4 sum_s sqrt(mu_is(1-mu_is) mu_js(1-mu_js))). Missing genotypes are
+    left out of both sums.
+    """
+    G = G.astype(np.float64)
+    obs = ~np.isnan(G)
+    col_mean = np.nanmean(G, axis=0)
+    G_filled = np.where(obs, G, col_mean)
+    X = np.column_stack([np.ones(len(pcs)), pcs])
+    beta, *_ = np.linalg.lstsq(X, G_filled, rcond=None)
+    mu = np.clip(X @ beta / 2, 0.005, 0.995)
+    R = np.where(obs, G - 2 * mu, 0.0)
+    S = np.where(obs, np.sqrt(mu * (1 - mu)), 0.0)
+    return (R @ R.T) / (4 * (S @ S.T))
+
+
+def greedy_remove(pairs: pd.DataFrame) -> list[str]:
+    """Drop as few samples as possible so no related pair remains: repeatedly remove the
+    sample in the most pairs (ties broken by ID, so the result is deterministic)."""
+    edges = {tuple(sorted(e)) for e in zip(pairs["IID1"], pairs["IID2"])}
+    dropped: list[str] = []
+    while edges:
+        deg: dict[str, int] = {}
+        for x, y in edges:
+            deg[x] = deg.get(x, 0) + 1
+            deg[y] = deg.get(y, 0) + 1
+        worst = max(sorted(deg), key=lambda k: deg[k])
+        dropped.append(worst)
+        edges = {e for e in edges if worst not in e}
+    return dropped
 
 
 def plot(out: Path, cov: pd.DataFrame, removed: pd.DataFrame, eigval: np.ndarray,

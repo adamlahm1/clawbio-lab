@@ -84,6 +84,8 @@ def main() -> None:
     (tmp / "merge.txt").write_text("\n".join(f"chr{c}" for c in a.chroms[1:]) + "\n")
     plink("--pfile", f"chr{a.chroms[0]}", "--pmerge-list", "merge.txt", "pfile",
           "--threads", str(a.threads), "--make-bed", "--out", str(out / "cohort"), cwd=tmp)
+    for ext in (".pgen", ".pvar", ".psam"):  # --pmerge-list also leaves a merged PLINK 2 fileset
+        (out / f"cohort{ext}").unlink(missing_ok=True)
 
     # 2. Samples
     fam = pd.read_csv(out / "cohort.fam", sep=r"\s+", header=None, usecols=[0, 1], names=["FID", "IID"])

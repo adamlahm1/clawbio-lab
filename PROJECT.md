@@ -41,7 +41,7 @@ The design: three populations diverged at Fst 0.05/0.10/0.15, an admixed group a
 
 **`gwas-pipe`** (`clawbio/skills/gwas-pipeline/gwas_pipeline.py`, ClawBio 0.7.1). It's the PLINK2 QC + REGENIE association pipeline. This project:
 - feeds it a covariate file of ancestry PCs through its existing `--covar` option;
-- patches its REGENIE output parser so it accepts BED input (`patches/gwas-pipe-parse-regenie-by-header.patch`);
+- patches its REGENIE output parser so it accepts BED input (`patches/01-gwas-pipe-parse-regenie-by-header.patch`);
 - leaves the rest of the pipeline unchanged.
 
 Supporting skill: `claw-ancestry-pca`. Its documentation describes the reference-panel PCA this project is working towards, but its code doesn't implement it yet.
