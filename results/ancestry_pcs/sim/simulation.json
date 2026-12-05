@@ -1,0 +1,35 @@
+{
+  "out": "results/ancestry_pcs/sim",
+  "seed": 20261205,
+  "n_chrom": 10,
+  "snps_per_chrom": 2000,
+  "fst": [
+    0.05,
+    0.1,
+    0.15
+  ],
+  "n_pop": [
+    700,
+    250,
+    250
+  ],
+  "n_admixed": 300,
+  "admix_alpha": [
+    2.0,
+    1.0,
+    1.0
+  ],
+  "n_sib_pairs": 40,
+  "n_causal": 50,
+  "h2": 0.25,
+  "confounder_var": 0.15,
+  "confounder_shift": [
+    0.0,
+    1.0,
+    -1.0
+  ],
+  "missing_rate": 0.002,
+  "n_samples": 1580,
+  "n_snps": 20000,
+  "allele_counted": "A (bim column 5)"
+}

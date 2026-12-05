@@ -1,0 +1,37 @@
+PLINK v2.0.0-b.1.4 64-bit (7 Nov 2026)
+Options in effect:
+  --bfile logs/qc
+  --extract logs/prune.prune.in
+  --freq counts
+  --keep logs/king.king.cutoff.in.id
+  --out logs/pca
+  --pca 10 allele-wts
+  --seed 1
+  --threads 1
+
+Hostname: vm
+Working directory: /home/user/clawbio-lab/results/ancestry_pcs/pcs
+Start time: Sat Dec  5 08:18:08 2026
+
+16087 MiB RAM detected, ~15363 available; reserving 8043 MiB for main
+workspace.
+Using 1 compute thread.
+1580 samples (0 females, 0 males, 1580 ambiguous; 1580 founders) loaded from
+logs/qc.fam.
+19023 variants loaded from logs/qc.bim.
+Note: No phenotype data present.
+--extract: 18882 variants remaining.
+--keep: 1540 samples remaining.
+1540 samples (0 females, 0 males, 1540 ambiguous; 1540 founders) remaining
+after main filters.
+Calculating allele frequencies... done.
+--freq counts: Allele counts (founders only) written to logs/pca.acount .
+18882 variants remaining after main filters.
+Constructing GRM: done.
+Correcting for missingness... done.
+Extracting eigenvalues and eigenvectors... done.
+--pca: Allele weights written to logs/pca.eigenvec.allele .
+--pca: Eigenvectors written to logs/pca.eigenvec , and eigenvalues written to
+logs/pca.eigenval .
+
+End time: Sat Dec  5 08:18:09 2026
