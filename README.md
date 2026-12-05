@@ -2,6 +2,8 @@
 
 Setup and first demo runs of [ClawBio](https://github.com/ClawBio/ClawBio) 0.7.1, in preparation for the ClawBio hackathon (Track 3: Omics in under-represented populations, GWAS + PCA).
 
+**Hackathon project:** see [`PROJECT.md`](PROJECT.md) for the brief, example data, starting skill and definition of done. [`ancestry_pcs/`](ancestry_pcs/README.md) computes ancestry PCs, runs the GWAS with and without them on a simulated mixed-ancestry cohort, and checks the results reproduce exactly.
+
 ## Rebuild the environment (Linux x86_64)
 
 ```bash
@@ -14,6 +16,7 @@ export PATH="$PWD/tools/gwas-env/bin:$PATH"
 - ClawBio and its Python dependencies into `.venv/`, pinned by `env/requirements.lock.txt`
 - PLINK 1.9, PLINK2 (2.0.0b1.post4) and REGENIE (4.1.3.1) from Bioconda into `tools/gwas-env/`, pinned by `env/gwas-env.explicit.txt`
 - the REGENIE example genotype files that the `gwas-pipe` demo needs, checked against `env/regenie_example.sha256`
+- the fixes in `patches/` to the installed ClawBio
 
 A clean rebuild reproduced `output/gwas-pipe_20261205_073854/tables/gwas_results.tsv` byte for byte.
 
@@ -33,6 +36,9 @@ A clean rebuild reproduced `output/gwas-pipe_20261205_073854/tables/gwas_results
 - `claw-ancestry-pca` is not registered with `clawbio run`.
 
 **gwas-pipe**
+- Crashes on any user-supplied BED input: the REGENIE results parser reads columns by fixed position, which only fits BGEN output. Fixed in `patches/gwas-pipe-parse-regenie-by-header.patch`.
+- REGENIE step 2 tests the raw genotypes, not the QC-filtered set.
+- The default pooled HWE filter (1e-6) removes ancestry-informative variants in mixed-ancestry cohorts (6.5% of variants in the `ancestry_pcs` simulation).
 - No ancestry PCs: the demo covariates `V1–V3` are simulated, and the pipeline never computes PCs.
 - `commands.sh` uses absolute, machine-specific paths and records no input checksums.
 

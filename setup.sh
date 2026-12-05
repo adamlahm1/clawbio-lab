@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Rebuild the clawbio-lab environment on Linux x86_64.
 # Creates .venv (ClawBio 0.7.1) and tools/gwas-env (PLINK2 + REGENIE),
-# and restores the GWAS demo genotype files that the pip package omits.
+# restores the GWAS demo genotype files that the pip package omits,
+# and applies the fixes in patches/ to the installed ClawBio.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -20,6 +21,16 @@ for f in example.bed example.bim example.fam example.bgen example.bgen.bgi; do
     "https://raw.githubusercontent.com/rgcgithub/regenie/master/example/$f"
 done
 (cd "$DEMO" && sha256sum -c "$OLDPWD/env/regenie_example.sha256")
+
+# Apply fixes to the installed ClawBio (idempotent: already-applied patches are skipped)
+SITE="$(.venv/bin/python -c 'import clawbio,os;print(os.path.dirname(os.path.dirname(clawbio.__file__)))')"
+for p in patches/*.patch; do
+  if patch -p1 -d "$SITE" --dry-run --forward --silent < "$p" >/dev/null 2>&1; then
+    patch -p1 -d "$SITE" --forward --silent < "$p" && echo "applied $p"
+  else
+    echo "skipped $p (already applied)"
+  fi
+done
 
 echo "Done. Before running ClawBio:"
 echo "  source .venv/bin/activate && export PATH=\"$PWD/tools/gwas-env/bin:\$PATH\""

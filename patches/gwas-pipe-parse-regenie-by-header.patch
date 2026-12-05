@@ -1,0 +1,66 @@
+--- a/clawbio/skills/gwas-pipeline/gwas_pipeline.py
++++ b/clawbio/skills/gwas-pipeline/gwas_pipeline.py
+@@ -291,36 +291,48 @@
+ 
+ 
+ def parse_regenie_output(result_file: Path) -> list[GWASResult]:
+-    """Parse a .regenie results file into a list of GWASResult."""
++    """Parse a .regenie results file into a list of GWASResult.
++
++    Columns are located by header name: REGENIE adds an INFO column for
++    BGEN/PGEN input but not for BED input, so fixed positions break.
++    """
+     results: list[GWASResult] = []
++    col: dict[str, int] = {}
+     with open(result_file) as fh:
+         for line in fh:
+-            if line.startswith("CHROM") or line.startswith("#"):
++            if line.startswith("##"):
+                 continue
+             parts = line.strip().split()
+-            if len(parts) < 13:
++            if not parts:
++                continue
++            if parts[0].lstrip("#") == "CHROM":
++                col = {name: i for i, name in enumerate(parts)}
++                continue
++            if not col:
+                 continue
+             try:
+-                log10p = float(parts[12])
++                if "TEST" in col and parts[col["TEST"]] != "ADD":
++                    continue
++                log10p = float(parts[col["LOG10P"]])
+             except (ValueError, IndexError):
+                 continue
+             if log10p <= 0:
+                 continue
+             try:
+                 results.append(GWASResult(
+-                    chrom=parts[0],
+-                    pos=int(parts[1]),
+-                    snp_id=parts[2],
+-                    allele0=parts[3],
+-                    allele1=parts[4],
+-                    a1freq=float(parts[5]),
+-                    n=int(parts[7]),
+-                    beta=float(parts[9]),
+-                    se=float(parts[10]),
+-                    chisq=float(parts[11]),
++                    chrom=parts[col["CHROM"]],
++                    pos=int(parts[col["GENPOS"]]),
++                    snp_id=parts[col["ID"]],
++                    allele0=parts[col["ALLELE0"]],
++                    allele1=parts[col["ALLELE1"]],
++                    a1freq=float(parts[col["A1FREQ"]]),
++                    n=int(parts[col["N"]]),
++                    beta=float(parts[col["BETA"]]),
++                    se=float(parts[col["SE"]]),
++                    chisq=float(parts[col["CHISQ"]]),
+                     log10p=log10p,
+                 ))
+-            except (ValueError, IndexError):
++            except (ValueError, IndexError, KeyError):
+                 continue
+     return results
+ 
