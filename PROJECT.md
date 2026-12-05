@@ -3,6 +3,8 @@
 **ClawBio hackathon · Track 3: Omics in under-represented populations**
 **Challenge:** produce an association report another team can rerun and get the same numbers.
 
+Hackathon plan and next steps for the team: see [`ROADMAP.md`](ROADMAP.md).
+
 ## 1. Brief
 
 **Problem.** In a GWAS that pools people of different ancestries, DNA variants that happen to be more common in one ancestry look linked to any trait that also differs between ancestries, whatever the cause. These are false alarms, and mixed-ancestry and under-represented groups are most exposed to them. The standard fix is to compute each person's ancestry from their DNA (principal components, PCs) and adjust for it. ClawBio's GWAS pipeline doesn't do this, and its PCA skill doesn't connect to it.
