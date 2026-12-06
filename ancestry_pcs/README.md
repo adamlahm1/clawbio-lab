@@ -188,7 +188,7 @@ Figures: `results/ancestry_pcs_1000g/pcs/pca.png`, `compare/qq.png`, `compare/ch
 - **Reproducibility is verified on two machines** (ours and GitHub's), both Linux x86_64 with the same pinned binaries. Very different CPUs or maths libraries could differ in the last digits; a numeric-tolerance check would cover that.
 - **The number of PCs is fixed at 10.** Choosing it from the data (e.g. Tracy-Widom or the scree) would be more principled; in the simulation two PCs carry the signal; in 1000 Genomes about four do.
 
-## P3 — Independent validation
+## Collaborator — Independent validation
 
 - Independent 1000 Genomes rerun on WSL2: 14 of 14 output files are SHA-256 identical to the committed reference.
 - Synthetic PC sweep: two PCs achieve lambda_GC = 1.0343 with zero Bonferroni false positives.
