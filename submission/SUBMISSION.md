@@ -3,7 +3,7 @@
 **Track 3: Omics in under-represented populations**
 **Challenge:** produce an association report another team can rerun and get the same numbers.
 **Repository:** https://github.com/adamlahm1/clawbio-lab
-**Team:** P1 (lead), P2 (engineering), P3 (validation)
+**Team:** P1 (lead), Collaborator (engineering), Collaborator (validation)
 
 > Final. The two ClawBio bug reports are linked as drafts in this repository; swap in the ClawBio issue URLs once they are filed.
 
@@ -43,7 +43,7 @@ An **ancestry-PC step for ClawBio's `gwas-pipe`**, tested where the right answer
 
 **It matches published results.** Gazal et al. 2015 (*Sci Rep* 5:17453, [doi:10.1038/srep17453](https://doi.org/10.1038/srep17453)) report **15** unreported close relationships among the same 2,504 people, including one trio, and remove **14** individuals; they used a different method. Our skill finds **15 pairs, removes 14 people, and finds 1 trio**. The totals match, but not necessarily pair for pair: one of our pairs crosses two populations, which their per-population search couldn't find. A rerunnable check is in `skills/ancestry-gwas/validation/`.
 
-**How many PCs are needed: K − 1, as theory predicts.** P3's independent sweep adjusted the plain linear GWAS for k = 0 to 10 PCs:
+**How many PCs are needed: K − 1, as theory predicts.** A collaborator's independent sweep adjusted the plain linear GWAS for k = 0 to 10 PCs:
 - **Synthetic, 3 populations:** λ 18.5 at k = 0 and 9.9 at k = 1. At **k = 2** it falls to 1.03 with **0** false hits, and stays flat up to k = 10.
 - **1000 Genomes, 5 continental groups:** at k = 2, λ is still 1.33 with **444** false hits. At **k = 4**, λ is 1.00 with **0** false hits, and it stays there at k = 6 and 10.
 
@@ -60,8 +60,8 @@ ancestry_pcs/run_1000g.sh      # optional: real data, ~3 GB, ~40 min
 
 - **Our own reruns:** two runs on our machine reproduced all 14 checksummed outputs for each dataset, byte for byte. For 1000 Genomes this includes the 1.4 GB genotype file and all four GWAS tables.
 - **Independent rerun on another machine:** GitHub's automatic checks rebuild the environment from scratch on GitHub's own machine for every pull request. They reproduced **all 14 committed synthetic-data outputs byte for byte** ([run](https://github.com/adamlahm1/clawbio-lab/actions/runs/47524438537)).
-- **Independent rerun of the real 1000 Genomes analysis by another team member, on their own machine (Windows, WSL2):** from a fresh clone and `./setup.sh`, the full 40-minute analysis reproduced **all 14 of 14 checksummed outputs byte for byte**. These include the 1.4 GB genotype file, the PCs, the relatives list and all four GWAS tables. All 9 input checksums verified, and the same pinned versions (`results/p3_validation/1000g/`).
-- **So the numbers are identical on three machines:** ours, GitHub's and P3's. P3's PC sweep also reran on our machine to identical tables (1000 Genomes sweep in 76 s).
+- **Independent rerun of the real 1000 Genomes analysis by a collaborator, on their own machine (Windows, WSL2):** from a fresh clone and `./setup.sh`, the full 40-minute analysis reproduced **all 14 of 14 checksummed outputs byte for byte**. These include the 1.4 GB genotype file, the PCs, the relatives list and all four GWAS tables. All 9 input checksums verified, and the same pinned versions (`results/p3_validation/1000g/`).
+- **So the numbers are identical on three machines:** ours, GitHub's and a collaborator's. The collaborator's PC sweep also reran on our machine to identical tables (1000 Genomes sweep in 76 s).
 
 ## Definition of done
 

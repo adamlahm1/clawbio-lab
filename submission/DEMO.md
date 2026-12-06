@@ -40,7 +40,7 @@ Run this live, about 60–90 seconds; otherwise show the finished output:
 ancestry_pcs/check_done.sh
 ```
 
-> "This is the challenge: another team gets the same numbers. One command rebuilds everything with pinned versions, runs it twice, and checks every output against committed checksums, byte for byte. GitHub's servers do exactly this on every pull request, on a different machine, and get all 14 files identical. And a teammate reran the full real 1000 Genomes analysis independently, on their own Windows laptop: 14 of 14 files identical. It also checks our 9 done criteria. All pass."
+> "This is the challenge: another team gets the same numbers. One command rebuilds everything with pinned versions, runs it twice, and checks every output against committed checksums, byte for byte. GitHub's servers do exactly this on every pull request, on a different machine, and get all 14 files identical. And a collaborator reran the full real 1000 Genomes analysis independently, on their own Windows laptop: 14 of 14 files identical. It also checks our 9 done criteria. All pass."
 
 *(optional)* `python skills/ancestry-gwas/ancestry_gwas.py --demo --output demo` runs our ClawBio skill in about 30 s and writes a plain-language report.
 
@@ -54,10 +54,10 @@ ancestry_pcs/check_done.sh
 
 | Question | Answer |
 |---|---|
-| Why 10 PCs? | P3's sweep: λ reaches about 1 at **k = 2** on synthetic data (3 populations) and **k = 4** on 1000 Genomes (5 continents), which is K − 1. At k = 2, 1000 Genomes still had 444 false hits. 10 was fixed in advance; it leaves a margin and costs nothing measurable (λ 0.99, 0 false hits). |
+| Why 10 PCs? | A collaborator's sweep: λ reaches about 1 at **k = 2** on synthetic data (3 populations) and **k = 4** on 1000 Genomes (5 continents), which is K − 1. At k = 2, 1000 Genomes still had 444 false hits. 10 was fixed in advance; it leaves a margin and costs nothing measurable (λ 0.99, 0 false hits). |
 | Isn't REGENIE enough on its own? | It absorbs most confounding but not all: 3,368 false hits on real data, λ 2.19. |
 | The trait is simulated. Does that matter? | It's deliberate: it's the only way to know which hits are false. The genotypes, and so the ancestry structure, are real. A real-trait cohort is the next step. |
 | λ 0.95 with PCs: is that deflated? | Slightly conservative, not unsafe: about 23 non-causal variants are expected below P < 1e-5 by chance, and we see 2. Plain regression with the same PCs gives 0.99. The cause isn't pinned down yet; a whole-genome run is next. |
-| Byte-identical on any machine? | Yes on our machine and on GitHub's machine, which rebuilds everything from scratch on every pull request: all 14 files identical. A teammate's independent rerun of the full 1000 Genomes analysis on their own Windows (WSL2) machine also gave 14 of 14 identical. Very different CPUs or maths libraries could still differ in the last digits, so a tolerance check is the next step. |
+| Byte-identical on any machine? | Yes on our machine and on GitHub's machine, which rebuilds everything from scratch on every pull request: all 14 files identical. A collaborator's independent rerun of the full 1000 Genomes analysis on their own Windows (WSL2) machine also gave 14 of 14 identical. Very different CPUs or maths libraries could still differ in the last digits, so a tolerance check is the next step. |
 | How do you know it's right? | Three ways. It reproduces our committed results byte for byte. On the synthetic data it removes every false hit against the known truth. On 1000 Genomes it matches the published relatives count, 15 pairs and 14 people, from Gazal et al. 2015. |
 | Why not the existing `claw-ancestry-pca` skill? | Its docs describe reference-panel PCA, but the code runs plain PCA without LD pruning or a relatedness filter, and it doesn't feed `gwas-pipe`. |

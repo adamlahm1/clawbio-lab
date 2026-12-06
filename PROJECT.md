@@ -101,4 +101,4 @@ Criteria 1–7 use the simulation and run in about a minute. Criterion 8 needs t
 **Out of scope for this version** (next steps, not required for done):
 - A cohort with real trait measurements, and the whole genome.
 - PCs projected onto a global reference panel.
-- Choosing the number of PCs from the data instead of fixing it at 10. P3's sweep (`ancestry_pcs/pc_sweep.py`) shows 2 PCs suffice on the simulation and 4 on 1000 Genomes.
+- Choosing the number of PCs from the data instead of fixing it at 10. A collaborator's sweep (`ancestry_pcs/pc_sweep.py`) shows 2 PCs suffice on the simulation and 4 on 1000 Genomes.
