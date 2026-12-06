@@ -187,3 +187,11 @@ Figures: `results/ancestry_pcs_1000g/pcs/pca.png`, `compare/qq.png`, `compare/ch
 - **PCs are computed within the cohort.** Projecting onto a reference panel (1000 Genomes or SGDP, as `claw-ancestry-pca` describes but does not do) would give PCs comparable across studies.
 - **Reproducibility is verified on two machines** (ours and GitHub's), both Linux x86_64 with the same pinned binaries. Very different CPUs or maths libraries could differ in the last digits; a numeric-tolerance check would cover that.
 - **The number of PCs is fixed at 10.** Choosing it from the data (e.g. Tracy-Widom or the scree) would be more principled; in the simulation two PCs carry the signal; in 1000 Genomes about four do.
+
+## P3 — Independent validation
+
+- Independent 1000 Genomes rerun on WSL2: 14 of 14 output files are SHA-256 identical to the committed reference.
+- Synthetic PC sweep: two PCs achieve lambda_GC = 1.0343 with zero Bonferroni false positives.
+- 1000 Genomes PC sweep: four PCs are sufficient among the tested configurations (0, 2, 4, 6, 10), achieving lambda_GC = 0.9970 with zero Bonferroni false positives.
+- Reproducibility evidence and sweep results are available in `results/p3_validation/`.
+- These findings are specific to the tested datasets and simulated phenotypes.
