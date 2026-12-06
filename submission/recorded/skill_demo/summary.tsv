@@ -1,0 +1,3 @@
+run	pcs_used	variants_tested	lambda_gc	hits_p_5e-8	hits_bonferroni	truth_variants_scored	truth_lambda_gc_null	truth_false_pos_bonferroni	truth_false_pos_p1e-5	truth_causal_found_bonferroni	truth_causal_total	truth_spearman_chisq_vs_fst_null
+gwas_pipe_noPC	0	19999	1.334	6	17	19999	1.3295	11	21	6	50	0.1198
+gwas_pipe_PC	10	19999	1.011	2	3	19999	1.0084	0	1	3	50	0.0041
