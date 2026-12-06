@@ -282,26 +282,12 @@ These defaults were designed for single-ancestry cohorts. On diverse data they q
 
 ---
 
-## 12 · Limitations (be upfront)
+## 12 · Limitations
 
 - **The trait is simulated**, both on the synthetic cohort and on 1000 Genomes. On 1000 Genomes the DNA is real. That is deliberate, so false hits can be counted. A real-trait cohort is next.
 - **Only chromosomes 15–22** of 1000 Genomes were used. With PCs, REGENIE is slightly conservative (λ 0.95; plain regression with the same PCs gives 0.99).
 - **PCs are computed within the cohort**, not projected onto a global reference panel.
 - **Power is modest** (3–7 causal variants found), as expected for this design. The point is that the hits are *trustworthy*.
-- **Reproducibility is verified on two Linux x86_64 machines.** Very different hardware could differ in the last digits.
-
----
-
-## Backup: likely questions
-
-| Question | Answer |
-|---|---|
-| Isn't REGENIE enough? | It absorbs most of the confounding but not all: 3,368 false hits on real data, λ 2.19. |
-| Why fewer causal hits with PCs? | Without PCs, the causal "hits" came mixed in with false ones. With PCs, some genuine signal that lines up with ancestry is removed too. Fewer, trustworthy hits beat more untrustworthy ones. |
-| λ 0.95: is that bad? | It's slightly conservative, not dangerous. Chance alone would put about 23 of the 2.29 M null variants below P < 1e-5; we see 2. The cause isn't pinned down yet (plain regression with the same PCs gives 0.99). |
-| How do you know it's right? | Three ways. Byte-identical reruns on two machines; 0 false hits against the known truth; and on 1000 Genomes, the published relatives count (Gazal et al. 2015). |
-| Why not ClawBio's `claw-ancestry-pca`? | Its docs describe PCA against a reference panel, but its code runs plain PCA with no LD pruning or relatedness filter, and it doesn't feed the GWAS pipeline. |
-| Can I use it on my data? | `python skills/ancestry-gwas/ancestry_gwas.py --bfile <prefix> --pheno <file> --trait <col> --output <dir> --compare` |
 
 ---
 
