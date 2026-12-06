@@ -35,13 +35,19 @@ ClawBio's tool handles some of the problem itself, but on real, diverse DNA it s
 Real DNA also exposed a second problem. The standard way of spotting relatives assumes everyone comes from one population. On the real, mixed data it labelled **748 of 2,504 people (30%) as relatives**, which would have thrown them out of the ancestry step. I replaced it with a method that first accounts for ancestry: it finds the 15 genuinely related pairs and removes only 14 people.
 
 ### Why others can trust it
-Anyone can download the project, run one command, and get **exactly the same numbers**, down to the last digit. I tested this from scratch. That is the goal of Track 3's challenge.
+Anyone can download the project, run one command, and get **exactly the same numbers**, down to the last digit. That is the goal of Track 3's challenge. I tested it in three ways:
+- **From scratch on my machine.**
+- **On GitHub's machine:** GitHub rebuilds everything there for every change and gets identical numbers.
+- **Against published science:** the relatives it finds in the real DNA match the number reported in a 2015 scientific paper, which used a different method.
 
 ### Bonus fixes
 I found and fixed three problems in ClawBio's GWAS tool:
 - It crashed on the most common type of genetic data file, the PLINK format. The bug was hidden because the built-in demo uses a different format.
 - On real-sized data it ran out of memory.
 - It stopped any step that ran longer than 10 minutes.
+
+### Use it as a ClawBio skill
+Everything here is packaged as the open-source ClawBio skill [`ancestry-gwas`](../skills/ancestry-gwas/SKILL.md). One command runs it and writes a report that explains its results.
 
 ### What's next
 - Run on a **full genome** and on a **cohort with real trait measurements**, not just a made-up trait.
@@ -57,7 +63,7 @@ ancestry_pcs/run_all.sh                 # ~15 s; writes results/ancestry_pcs/
 ancestry_pcs/check_reproducible.sh      # runs it twice; both must match the committed checksums
 ```
 
-A fresh copy of the repository, built with `setup.sh`, reproduced all 14 numeric outputs in `results/ancestry_pcs/checksums.sha256` byte for byte.
+A fresh copy of the repository, built with `setup.sh`, reproduced all 14 numeric outputs in `results/ancestry_pcs/checksums.sha256` byte for byte. So does GitHub's machine: CI (`.github/workflows/check.yml`) rebuilds the environment from scratch and runs `check_done.sh` for every pull request ([first run](https://github.com/adamlahm1/clawbio-lab/actions/runs/47524438537)).
 
 Real data (about 3 GB download, about 40 minutes on 4 cores, needs `ftp.1000genomes.ebi.ac.uk`):
 
@@ -131,6 +137,15 @@ The default is now an ancestry-adjusted, PC-Relate-style estimator, which measur
 - The pairs fall in the populations known to contain cryptic relatives: ASW (6 pairs), GIH (3), STU (2), LWK (2), ACB (1), and one STU–ITU pair.
 - Only 14 people are removed before PCA.
 
+**This matches published results.** Gazal et al. 2015 (*Sci Rep* 5:17453, [doi:10.1038/srep17453](https://doi.org/10.1038/srep17453)) analysed the same 2,504 people with a different method, multi-point RELPAIR run within each population. They report 15 unreported relationships closer than first cousins, including one trio, and exclude 14 individuals.
+
+We find:
+- 15 pairs;
+- 14 people removed;
+- one trio (NA20882, NA20891, NA20900; GIH).
+
+One of our pairs crosses two populations (ITU/STU), so the lists can't be identical pair for pair. The 1000 Genomes pedigree file lists only one of these pairs, as third-degree relatives, although the genotypes say first-degree. The rest are undocumented ("cryptic") relatives, as Gazal et al. also found. Details and a rerunnable script: [`skills/ancestry-gwas/validation/`](../skills/ancestry-gwas/validation/validation_1000g_relatives.md).
+
 The list is in `results/ancestry_pcs_1000g/pcs/related_pairs.tsv`.
 
 A pooled HWE filter at 1e-6 would remove **468,576 of 1,310,109 variants (36%)**, almost all for a heterozygote deficit, which is the signature of pooling populations.
@@ -170,4 +185,5 @@ Figures: `results/ancestry_pcs_1000g/pcs/pca.png`, `compare/qq.png`, `compare/ch
 - **The real-data trait is simulated.** The genotypes are real, but the trait is made up so the truth is known. Effect sizes are the same in every ancestry. The next step is a cohort with real trait measurements and under-represented groups.
 - **Only chromosomes 15–22 of 1000 Genomes.** A whole-genome run would give REGENIE's step 1 a fuller polygenic model and may change the slight deflation seen with PCs.
 - **PCs are computed within the cohort.** Projecting onto a reference panel (1000 Genomes or SGDP, as `claw-ancestry-pca` describes but does not do) would give PCs comparable across studies.
+- **Reproducibility is verified on two machines** (ours and GitHub's), both Linux x86_64 with the same pinned binaries. Very different CPUs or maths libraries could differ in the last digits; a numeric-tolerance check would cover that.
 - **The number of PCs is fixed at 10.** Choosing it from the data (e.g. Tracy-Widom or the scree) would be more principled; in the simulation two PCs carry the signal; in 1000 Genomes about four do.
