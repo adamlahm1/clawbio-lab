@@ -5,7 +5,7 @@
 **Repository:** https://github.com/adamlahm1/clawbio-lab
 **Team:** P1 (lead), P2 (engineering), P3 (validation)
 
-> Text between `[[ ]]` is still to be filled in: P3's results and the ClawBio issue links. Everything else is final.
+> Final. The two ClawBio bug reports are linked as drafts in this repository; swap in the ClawBio issue URLs once they are filed.
 
 ---
 
@@ -43,7 +43,11 @@ An **ancestry-PC step for ClawBio's `gwas-pipe`**, tested where the right answer
 
 **It matches published results.** Gazal et al. 2015 (*Sci Rep* 5:17453, [doi:10.1038/srep17453](https://doi.org/10.1038/srep17453)) report **15** unreported close relationships among the same 2,504 people, including one trio, and remove **14** individuals; they used a different method. Our skill finds **15 pairs, removes 14 people, and finds 1 trio**. The totals match, but not necessarily pair for pair: one of our pairs crosses two populations, which their per-population search couldn't find. A rerunnable check is in `skills/ancestry-gwas/validation/`.
 
-**How many PCs are needed:** [[P3: e.g. "λ reaches ≈1 at k = 2 on synthetic data and k = 4 on 1000 Genomes; see `pc_sweep.png`"]]
+**How many PCs are needed: K − 1, as theory predicts.** P3's independent sweep adjusted the plain linear GWAS for k = 0 to 10 PCs:
+- **Synthetic, 3 populations:** λ 18.5 at k = 0 and 9.9 at k = 1. At **k = 2** it falls to 1.03 with **0** false hits, and stays flat up to k = 10.
+- **1000 Genomes, 5 continental groups:** at k = 2, λ is still 1.33 with **444** false hits. At **k = 4**, λ is 1.00 with **0** false hits, and it stays there at k = 6 and 10.
+
+These match the eigenvalue gaps (2 and 4 strong PCs). Our fixed **10 PCs** leaves a margin at no measurable cost: λ 0.99 and 0 false hits on 1000 Genomes. Results: `results/p3_validation/`.
 
 ## Another team gets the same numbers
 
@@ -56,7 +60,8 @@ ancestry_pcs/run_1000g.sh      # optional: real data, ~3 GB, ~40 min
 
 - **Our own reruns:** two runs on our machine reproduced all 14 checksummed outputs for each dataset, byte for byte. For 1000 Genomes this includes the 1.4 GB genotype file and all four GWAS tables.
 - **Independent rerun on another machine:** GitHub's automatic checks rebuild the environment from scratch on GitHub's own machine for every pull request. They reproduced **all 14 committed synthetic-data outputs byte for byte** ([run](https://github.com/adamlahm1/clawbio-lab/actions/runs/47524438537)).
-- **Fresh-environment rerun of the real 1000 Genomes analysis:** [[P3: "X of 14 files identical", or "numerically identical to N decimal places", with the reason]]
+- **Independent rerun of the real 1000 Genomes analysis by another team member, on their own machine (Windows, WSL2):** from a fresh clone and `./setup.sh`, the full 40-minute analysis reproduced **all 14 of 14 checksummed outputs byte for byte**. These include the 1.4 GB genotype file, the PCs, the relatives list and all four GWAS tables. All 9 input checksums verified, and the same pinned versions (`results/p3_validation/1000g/`).
+- **So the numbers are identical on three machines:** ours, GitHub's and P3's. P3's PC sweep also reran on our machine to identical tables (1000 Genomes sweep in 76 s).
 
 ## Definition of done
 
@@ -88,9 +93,9 @@ We found and patched three bugs in `gwas-pipe` (ClawBio 0.7.1):
 2. **It runs out of memory at cohort scale** because of REGENIE's fixed block size.
 3. **It kills any step that runs longer than 10 minutes.**
 
-Reported upstream:
-- [[issue link: gwas-pipe crashes on BED input]]
-- [[issue link: gwas-pipe has no ancestry correction; its pooled HWE filter removes 36% of 1000 Genomes variants]]
+Bug reports for ClawBio (ready to file upstream):
+- [gwas-pipe crashes on BED input](https://github.com/adamlahm1/clawbio-lab/blob/main/submission/issues/1-gwas-pipe-bed-input-crash.md)
+- [gwas-pipe has no ancestry correction; its pooled HWE filter removes 36% of 1000 Genomes variants](https://github.com/adamlahm1/clawbio-lab/blob/main/submission/issues/2-gwas-pipe-no-ancestry-correction.md)
 
 ## Limitations (honest)
 

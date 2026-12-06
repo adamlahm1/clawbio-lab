@@ -2,7 +2,7 @@
 
 | File | What it is | What to do with it |
 |---|---|---|
-| [`SUBMISSION.md`](SUBMISSION.md) | The submission write-up | P2's parts are filled in. Fill in the remaining `[[ ]]` placeholders (P3's results, issue links), then paste it into the form |
+| [`SUBMISSION.md`](SUBMISSION.md) | The submission write-up | Final. Paste it into the form. After filing the two issues, swap their ClawBio URLs in for the draft links |
 | [`SHOWCASE.md`](SHOWCASE.md) | **The page to present from:** every plot plus recorded command output, in demo order, with speaker notes. Nothing runs live | Open it on GitHub during the talk and scroll |
 | [`DEMO.md`](DEMO.md) | 3-minute demo script, with likely questions | Rehearse once with a timer |
 | [`figures/`](figures/), [`make_figures.py`](make_figures.py) | Before/after Manhattan plots, redrawn from the result tables (ClawBio's own plot mislabels the chromosome axis) | `.venv/bin/python submission/make_figures.py` to regenerate |

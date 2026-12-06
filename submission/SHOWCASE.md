@@ -166,9 +166,18 @@ Before PCA, close relatives must be set aside. The usual tool, **KING**, compare
   - PCs 5–10 guard against finer differences within continents.
   - Choosing the number after looking at the results would tune the analysis to its own answer.
 
+**P3 tested it directly:** they reran the GWAS adjusting for k = 0 to 10 PCs.
+
+![λGC and false hits against the number of PCs, both datasets](figures/pc_sweep.png)
+
+- **Synthetic:** at k = 2, λ is 1.03 with 0 false hits, and the curve is flat afterwards.
+- **1000 Genomes:** at k = 2, λ is still 1.33 with **444 false hits**. At k = 4 it reaches 1.00 with 0, and it stays there at k = 6 and 10.
+- **Our fixed 10 PCs** gives λ 0.99 and 0 false hits. The extra PCs cost nothing measurable.
+- **The sweep reproduces:** it reran on our machine to identical tables.
+
 <details><summary>🗣 Say</summary>
 
-"The data says 2 to 4 ancestry directions matter. We adjust for 10, chosen in advance, because missing one causes false hits while an extra one costs almost nothing."
+"Theory says K minus 1 PCs, and our teammate's sweep confirms it: 2 for three populations, 4 for five continents. With only 2 on real data there are still 444 false hits. We adjust for 10, chosen in advance, because missing one causes false hits while an extra one costs nothing measurable."
 </details>
 
 ---
@@ -208,11 +217,17 @@ PASS: matches the committed results/ancestry_pcs/checksums.sha256
 ============================= 10 passed in 14.80s ==============================
 ```
 
-**Real data:** a second full run of the 1000 Genomes analysis (about 40 minutes) reproduced all 14 checksummed outputs byte for byte, including the 1.4 GB genotype file. [[P3: fresh-environment rerun result]]
+**Real data, on a third machine:** our teammate P3 cloned the repository on their own Windows laptop (WSL2) and ran `./setup.sh` and the full 1000 Genomes analysis, about 40 minutes. **14 of 14 outputs were byte-identical** to ours, including the 1.4 GB genotype file and all four GWAS tables ([checksums](../results/p3_validation/1000g/checksums.sha256), [versions](../results/p3_validation/1000g/versions.txt)).
+
+| Machine | Data | Identical outputs |
+|---|---|---|
+| Ours (cloud, Linux) | synthetic + 1000 Genomes, two runs each | 14/14 + 14/14 |
+| GitHub (fresh build on every PR) | synthetic | 14/14 |
+| **P3's laptop (Windows, WSL2)** | **1000 Genomes** | **14/14** |
 
 <details><summary>🗣 Say</summary>
 
-"This is the challenge itself. Not 'similar' numbers: identical to the last digit, on our machine and on GitHub's machine, which rebuilds everything from scratch every time we change anything."
+"This is the challenge itself. Not 'similar' numbers: identical to the last digit on three machines. Ours; GitHub's, which rebuilds everything from scratch every time we change anything; and a teammate's own Windows laptop, which reran the full real-data analysis and matched all 14 files."
 </details>
 
 ---
