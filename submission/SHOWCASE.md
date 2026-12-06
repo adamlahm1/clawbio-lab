@@ -3,7 +3,7 @@
 **ClawBio hackathon · Track 3: Omics in under-represented populations**
 *Challenge: produce an association report another team can rerun and get the same numbers.*
 
-> **How to use this page:** scroll top to bottom while you talk. Every figure and terminal output below is real, recorded from this repository, so nothing has to run live. Speaker notes are folded under **🗣 Say**. The timings follow [`DEMO.md`](DEMO.md).
+> **How to use this page:** scroll top to bottom to view the run of the demo. Every figure and terminal output below is real, recorded from this repository, so nothing has to run live. Explanation notes are folded under **EN:...**. The timings follow [`DEMO.md`](DEMO.md).
 
 ---
 
@@ -14,9 +14,9 @@ When a GWAS pools people of different ancestries, DNA variants that are simply *
 **Standard fix:** compute each person's ancestry from their DNA (principal components, **PCs**) and adjust for it.
 **ClawBio's GWAS pipeline (`gwas-pipe`) doesn't do this.** We added it.
 
-<details><summary>🗣 Say</summary>
+<details><summary>EN: Layman explanation</summary>
 
-"Imagine studying what makes people tall, using people from two countries. One country is taller on average and also drinks more tea. Your study 'discovers' that tea makes you tall. In genetics, the 'tea' is any DNA variant that's more common in one group. ClawBio's GWAS pipeline has no step to correct for that. We added one, and made it rerun to the same numbers anywhere."
+Imagine studying what makes people tall, using people from two countries. One country is taller on average and also drinks more tea. Your study 'discovers' that tea makes you tall. In genetics, the 'tea' is any DNA variant that's more common in one group. ClawBio's GWAS pipeline has no step to correct for that. We added one, and made it rerun to the same numbers anywhere.
 </details>
 
 ---
@@ -30,9 +30,9 @@ When a GWAS pools people of different ancestries, DNA variants that are simply *
 | Trait | Simulated: 50 causal SNPs + a non-genetic shift by ancestry (the confounder) | Simulated on the real DNA: 100 causal SNPs + a shift by continent |
 | Why simulate the trait? | **So we know which hits are real and which are false** | Same |
 
-<details><summary>🗣 Say</summary>
+<details><summary>EN: Population description</summary>
 
-"Real DNA from 1000 Genomes includes African-American, Afro-Caribbean, Mexican, Puerto Rican, Colombian and Peruvian samples. Because we simulated the trait on top, we know exactly which DNA positions truly matter, so every false hit can be counted."
+Real DNA from 1000 Genomes includes African-American, Afro-Caribbean, Mexican, Puerto Rican, Colombian and Peruvian samples. Because we simulated the trait on top, we know exactly which DNA positions truly matter, so every false hit can be counted.
 </details>
 
 ---
@@ -55,11 +55,6 @@ When a GWAS pools people of different ancestries, DNA variants that are simply *
 Three populations sit at the corners and the admixed people fill the space between them. The scree plot shows exactly **2** real axes (77, 60), then a flat floor at 1.6.
 </details>
 
-<details><summary>🗣 Say</summary>
-
-"Each dot is a person. Mixed ancestry shows up as positions between the clusters. That's exactly the group a pooled analysis gets wrong."
-</details>
-
 ---
 
 ## 4 · The headline (1:00–1:15)
@@ -72,9 +67,9 @@ Three populations sit at the corners and the admixed people fill the space betwe
 
 **λGC (genomic inflation):** about 1.0 means calibrated. Above 1 means ancestry is inflating every test.
 
-<details><summary>🗣 Say</summary>
+<details><summary>EN: The development</summary>
 
-"On real, diverse DNA, ClawBio's pipeline as shipped reports 3,368 genome-wide hits that we know are false. Add our ancestry step and it's zero."
+On real, diverse DNA, ClawBio's pipeline as shipped reports 3,368 genome-wide hits that we know are false. Add our ancestry step and it's zero.
 </details>
 
 ---
@@ -92,11 +87,11 @@ Three populations sit at the corners and the admixed people fill the space betwe
 ![Manhattan plots, synthetic cohort: before (11 false hits) and after (0)](figures/manhattan_synthetic.png)
 </details>
 
-<details><summary>🗣 Say / if asked</summary>
+<details><summary>EN: Plot behaviour </summary>
 
-"Without correction, entire chromosomes light up. That's the signature of confounding, not of genes. With our PCs, only sharp peaks remain, at the variants we know are causal."
+Without correction, entire chromosomes light up. That's the signature of confounding, not of genes. With our PCs, only sharp peaks remain, at the variants we know are causal.
 
-*If asked why some chromosomes are inflated more than others:* "REGENIE fits a separate model for each chromosome it leaves out, and it absorbs population structure unevenly. The PCs fix it everywhere."
+*Why some chromosomes are inflated more than others:* REGENIE fits a separate model for each chromosome it leaves out, and it absorbs population structure unevenly. The PCs fix it everywhere.
 
 *Note:* these Manhattan plots were redrawn from the pipeline's result tables (`make_figures.py`), because ClawBio's built-in Manhattan plot mislabels the chromosome axis.
 </details>
@@ -117,7 +112,7 @@ The **dashed diagonal** is what you'd see with no false signal. Legend names: `g
 ![QQ plot, synthetic cohort](../results/ancestry_pcs/compare/qq.png)
 </details>
 
-<details><summary>Optional: why the false hits happen (χ² vs Fst)</summary>
+<details><summary>EN: why the false hits happen (χ² vs Fst)</summary>
 
 ![Association strength vs population differentiation, 1000 Genomes](../results/ancestry_pcs_1000g/compare/chisq_vs_fst.png)
 
@@ -145,14 +140,14 @@ Before PCA, close relatives must be set aside. The usual tool, **KING**, compare
 
 *The totals match. Pair for pair they can't be identical: one of our pairs crosses two populations, which their per-population search couldn't find.* Details: [`validation`](../skills/ancestry-gwas/validation/validation_1000g_relatives.md)
 
-<details><summary>🗣 Say</summary>
+<details><summary>EN: Adjusting relatedness check</summary>
 
-"Real data broke a standard step. KING called 30% of 1000 Genomes 'relatives'. A naive pipeline would throw out a third of a diverse cohort, mostly from the admixed and South Asian groups. Our ancestry-adjusted method removes 14 people, exactly the number a 2015 *Scientific Reports* study found with a completely different method."
+Real data broke a standard step. KING called 30% of 1000 Genomes 'relatives'. A naive pipeline would throw out a third of a diverse cohort, mostly from the admixed and South Asian groups. Our ancestry-adjusted method removes 14 people, exactly the number a 2015 *Scientific Reports* study found with a completely different method.
 </details>
 
 ---
 
-## 8 · Why 10 PCs? (if asked)
+## 8 · Why 10 PCs?
 
 | PC | 1 | 2 | 3 | 4 | 5 | 6–10 |
 |---|---|---|---|---|---|---|
@@ -175,9 +170,9 @@ Before PCA, close relatives must be set aside. The usual tool, **KING**, compare
 - **Our fixed 10 PCs** gives λ 0.99 and 0 false hits. The extra PCs cost nothing measurable.
 - **The sweep reproduces:** it reran on our machine to identical tables.
 
-<details><summary>🗣 Say</summary>
+<details><summary>EN: Adjusting PCs</summary>
 
-"Theory says K minus 1 PCs, and our teammate's sweep confirms it: 2 for three populations, 4 for five continents. With only 2 on real data there are still 444 false hits. We adjust for 10, chosen in advance, because missing one causes false hits while an extra one costs nothing measurable."
+Theory says K minus 1 PCs, and our teammate's sweep confirms it: 2 for three populations, 4 for five continents. With only 2 on real data there are still 444 false hits. We adjust for 10, chosen in advance, because missing one causes false hits while an extra one costs nothing measurable.
 </details>
 
 ---
@@ -217,17 +212,17 @@ PASS: matches the committed results/ancestry_pcs/checksums.sha256
 ============================= 10 passed in 14.80s ==============================
 ```
 
-**Real data, on a third machine:** our teammate P3 cloned the repository on their own Windows laptop (WSL2) and ran `./setup.sh` and the full 1000 Genomes analysis, about 40 minutes. **14 of 14 outputs were byte-identical** to ours, including the 1.4 GB genotype file and all four GWAS tables ([checksums](../results/p3_validation/1000g/checksums.sha256), [versions](../results/p3_validation/1000g/versions.txt)).
+**Real data, on a third machine:** One of our teammates cloned the repository on their own Windows laptop (WSL2) and ran `./setup.sh` and the full 1000 Genomes analysis, about 40 minutes. **14 of 14 outputs were byte-identical** to ours, including the 1.4 GB genotype file and all four GWAS tables ([checksums](../results/p3_validation/1000g/checksums.sha256), [versions](../results/p3_validation/1000g/versions.txt)).
 
 | Machine | Data | Identical outputs |
 |---|---|---|
 | Ours (cloud, Linux) | synthetic + 1000 Genomes, two runs each | 14/14 + 14/14 |
 | GitHub (fresh build on every PR) | synthetic | 14/14 |
-| **P3's laptop (Windows, WSL2)** | **1000 Genomes** | **14/14** |
+| **Colaborator's laptop (Windows, WSL2)** | **1000 Genomes** | **14/14** |
 
-<details><summary>🗣 Say</summary>
+<details><summary>EN: Reproducibility</summary>
 
-"This is the challenge itself. Not 'similar' numbers: identical to the last digit on three machines. Ours; GitHub's, which rebuilds everything from scratch every time we change anything; and a teammate's own Windows laptop, which reran the full real-data analysis and matched all 14 files."
+This is the challenge itself. Not 'similar' numbers: identical to the last digit on three machines. Ours; GitHub's, which rebuilds everything from scratch every time we change anything; and a teammate's own Windows laptop, which reran the full real-data analysis and matched all 14 files.
 </details>
 
 ---
@@ -258,7 +253,7 @@ real	0m15.372s
 - **10 tests**, run by GitHub's checks on every change. One of them requires the output to be **byte-identical** to the committed results.
 - **Open source (MIT).**
 
-<details><summary>If asked: "6 hits" vs "11 false hits"?</summary>
+<details><summary>"6 hits" vs "11 false hits"?</summary>
 
 The summary's "6 variants at P < 5e-8" counts **all** variants at the stricter 5e-8 line. The headline uses the Bonferroni line for 20,000 tests (2.5e-6): 17 variants pass it, of which **6 are true causal and 11 are false**. With PCs: 3 pass, all causal, 0 false.
 </details>
@@ -280,9 +275,9 @@ The summary's "6 variants at P < 5e-8" counts **all** variants at the stricter 5
 2. It **ran out of memory** at cohort scale.
 3. It **killed any step longer than 10 minutes**.
 
-<details><summary>🗣 Say</summary>
+<details><summary>EN: Scalability of the Skill</summary>
 
-"These defaults were designed for single-ancestry cohorts. On diverse data they quietly throw away the people and variants that make a cohort diverse. Our skill changes them and shows the effect of each. And everything is open source, with the fixes offered back to ClawBio."
+These defaults were designed for single-ancestry cohorts. On diverse data they quietly throw away the people and variants that make a cohort diverse. Our skill changes them and shows the effect of each. And everything is open source, with the fixes offered back to ClawBio.
 </details>
 
 ---
