@@ -1,0 +1,6 @@
+k	variants_scored	lambda_gc_null	false_pos_bonferroni	false_pos_p1e-5	causal_found_bonferroni	causal_total	spearman_chisq_vs_fst_null
+0	2294799	56.6341	659746	869296	48	100	0.7153
+2	2294799	1.3291	444	3315	4	100	0.0371
+4	2294799	0.997	0	3	5	100	-0.0032
+6	2294799	0.991	0	1	5	100	-0.0042
+10	2294799	0.9908	0	2	5	100	-0.0049
