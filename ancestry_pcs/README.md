@@ -34,6 +34,13 @@ ClawBio's tool handles some of the problem itself, but on real, diverse DNA it s
 
 Real DNA also exposed a second problem. The standard way of spotting relatives assumes everyone comes from one population. On the real, mixed data it labelled **748 of 2,504 people (30%) as relatives**, which would have thrown them out of the ancestry step. I replaced it with a method that first accounts for ancestry: it finds the 15 genuinely related pairs and removes only 14 people.
 
+### Why 10 ancestry "directions"?
+PCA boils each person's DNA down to a few numbers, each describing one direction of ancestry; an example is "how much African versus non-African ancestry". The data shows how many directions really matter:
+- **Made-up people:** 2. They come from three groups, and three groups need two directions to tell them apart.
+- **Real 1000 Genomes DNA:** 4. It covers five continental groups.
+
+We still adjust for 10 directions. Too few would leave false alarms behind; too many costs very little. We also fixed the number in advance, so it could not be tuned to make the results look good.
+
 ### Why others can trust it
 Anyone can download the project, run one command, and get **exactly the same numbers**, down to the last digit. That is the goal of Track 3's challenge. I tested it in three ways:
 - **From scratch on my machine.**
@@ -108,7 +115,23 @@ GWAS of the trait four ways, scored on the 19,999 variants tested in every run (
 - **Without any correction the GWAS is meaningless.** More than a quarter of all non-causal variants are "genome-wide significant", because they differ in frequency between ancestries and ancestry affects the trait. The 17 causal "hits" are found only because almost everything is significant.
 - **REGENIE's whole-genome model absorbs most of the confounding, but not all.** ClawBio's pipeline, as shipped, still reports 11 false genome-wide hits at high-Fst variants, and λ is 1.33.
 - **Adding the ancestry PCs removes it.** λ goes to 1.01, there are no false positives, and the association statistic no longer tracks Fst.
-- **Power is low (3–6 of 50 causal variants)** because 50 variants share 25% heritability across 1,580 people. That is expected for this design, and it's the same with and without PCs.
+- **Power is low (3–6 of 50 causal variants)** because 50 variants share 25% heritability across 1,580 people. That is expected for this design.
+
+### How to read these results
+
+| Column | What it measures | What good looks like |
+|---|---|---|
+| **λGC** (genomic inflation) | The median association χ² over variants with no true effect, divided by its expected value (0.455). Inflated statistics push it above 1 | **≈ 1.00**. Above about 1.05, something other than the trait's biology, here ancestry, is inflating every test |
+| **False positives, Bonferroni** | Variants with no true effect that pass the genome-wide threshold (0.05 / number of tests) | **0**. Each one is a "discovery" someone could waste a follow-up study on |
+| **False positives, P < 1e-5** | The same at a looser, "suggestive" threshold | About what chance predicts: roughly 0.2 among 19,999 tests here |
+| **Causal found** | True causal variants that pass Bonferroni | As high as possible, *but only counts if false positives are 0*: a test that calls everything significant also "finds" every causal variant |
+| **ρ(χ², Fst)** | Rank correlation between a variant's association strength and how much its frequency differs between populations | **≈ 0**. A positive ρ means ancestry-differentiated variants look associated *because* they are differentiated: the signature of confounding |
+
+**Why fewer causal variants are found with PCs (6 → 3 in REGENIE)?**
+- **Without PCs, the causal count is inflated with the rest.** The six come alongside 11 false positives, and nothing tells you which are which.
+- **Some of the signal is lost when ancestry is adjusted for.** Some causal variants also differ in frequency between populations, so part of their genuine signal points in the same direction as ancestry and is removed with it.
+
+That trade-off is unavoidable in a confounded cohort. A slightly smaller set of hits you can trust beats a larger set you can't.
 
 Figures: `results/ancestry_pcs/pcs/pca.png`, `compare/qq.png`, `compare/chisq_vs_fst.png`.
 
@@ -163,12 +186,50 @@ Scored on all 2,294,799 variants (Bonferroni threshold 2.18e-8):
 
 - **Real continental structure is far stronger than the simulation's.** Without PCs, ClawBio's pipeline reports 3,368 false genome-wide hits on real data (11 in simulation).
 - **With ancestry PCs, there are no false positives in either model.** The association statistic no longer tracks Fst.
-- **With PCs, REGENIE is slightly deflated (λ 0.95).** That is conservative, and it's worth checking with more chromosomes or fewer PCs.
+- **With PCs, REGENIE is slightly deflated (λ 0.95).** That is conservative. Chance alone would put about 15 of the 1.5 million null variants below P < 1e-5; we see 2. Possible causes: REGENIE's step-1 model plus 10 PCs on only 8 chromosomes, or more PCs than needed (see "Choosing the number of PCs"). Plain linear regression with the same PCs gives λ 0.99.
 - **Power is low (3–7 of 100 causal SNPs)**, as expected for 2,504 people with 100 causal variants sharing 25% heritability.
 
 The REGENIE runs use `--step1-bsize 1000` and `--cmd-timeout 3600`. Both are needed at this scale (see below), and both runs use the same settings.
 
 Figures: `results/ancestry_pcs_1000g/pcs/pca.png`, `compare/qq.png`, `compare/chisq_vs_fst.png`.
+
+## Choosing the number of PCs
+
+Each PC is one axis of genetic variation across the cohort. Each eigenvalue says how much variation that axis carries. Axes that reflect real population structure stand far above the rest; axes that reflect only random noise form a flat floor. With *K* distinct populations, theory predicts *K − 1* axes above the floor (Patterson, Price & Reich 2006, *PLoS Genet* 2:e190, [doi:10.1371/journal.pgen.0020190](https://doi.org/10.1371/journal.pgen.0020190)).
+
+| PC | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Simulation eigenvalue | **77.1** | **59.5** | 1.58 | 1.58 | 1.58 | 1.57 | 1.57 | 1.56 | 1.56 | 1.56 |
+| 1000 Genomes eigenvalue | **122.5** | **78.8** | **26.6** | **19.7** | 5.2 | 4.7 | 3.9 | 3.5 | 3.2 | 2.7 |
+
+- **Simulation: 2 PCs carry the structure.** That is exactly *K − 1* for three source populations. PC1 and PC2 hold 92% of the top-10 variance, and PCs 3–10 are a flat noise floor (1.56–1.58). The admixed people fall between the three clusters, at positions set by their ancestry proportions.
+- **1000 Genomes: 4 strong PCs.** That is *K − 1* for five continental groups, followed by a sharp drop (19.7 → 5.2). In `results/ancestry_pcs_1000g/pcs/pca.png`:
+  - **PC1** separates African from non-African ancestry. The African-American and Afro-Caribbean samples (ASW, ACB) form a tail towards the non-African groups.
+  - **PC2** separates East Asian from European ancestry.
+  - **PC3** separates South Asian ancestry from the Admixed American samples, which spread out according to their mix of European, Native American and African ancestry.
+  - **PC4** isn't plotted.
+- **PCs 5–10 on 1000 Genomes slope gently (5.2 → 2.7) rather than sitting flat.** This is most likely finer structure within continents, for example between populations inside Africa, or between Finland and the rest of Europe. We haven't checked which populations each of these PCs separates. It's weaker, but it's above the noise floor.
+
+**Why we still use 10:**
+1. **Fixed in advance, the same for both datasets.** The number of PCs was not chosen by looking at which value gave the best λ or the fewest false hits. Choosing it that way would tune the analysis to its own result.
+2. **Too few is worse than too many.** Too few PCs leaves residual confounding, which means false hits. Each extra PC costs one degree of freedom out of 1,580 or 2,504 people. A noise-floor PC is unrelated to the trait, so it removes almost nothing.
+3. **It covers finer structure.** Our simulated confounder varies only between continental groups, so 4 PCs would do for this trait. A real trait can also vary *within* continents: diet, environment and recruitment site differ between Nigeria and Kenya, or between Finland and Italy. PCs 5–10 guard against that.
+4. **It's a widely used default** in large GWAS, so results are comparable with other studies.
+
+**When 10 could be too many:**
+- With very few people (hundreds), each PC costs relatively more.
+- When causal variants are themselves strongly differentiated between populations, PCs remove part of their real signal.
+- On dense whole-genome data without LD pruning, a PC can capture one long LD region instead of ancestry. That is why `ancestry_pcs.py` prunes first.
+
+The slight deflation with REGENIE on 1000 Genomes (λ 0.95) may be a sign of this.
+
+**How to choose for your own data:**
+1. Look at the scree plot (right panel of `pca.png`) and count the PCs above the floor.
+2. Use at least that many, plus a margin for finer structure.
+3. Check that λ is about 1 and ρ(χ², Fst) is about 0 with your choice.
+4. Report the number you chose and why, decided before looking at the hits.
+
+A sweep of k = 0 to 10 PCs, measuring λ and false and true positives for each, is under way (P3 in `ROADMAP.md`) and will be added here.
 
 ## Bugs found and fixed in ClawBio 0.7.1
 
@@ -186,4 +247,4 @@ Figures: `results/ancestry_pcs_1000g/pcs/pca.png`, `compare/qq.png`, `compare/ch
 - **Only chromosomes 15–22 of 1000 Genomes.** A whole-genome run would give REGENIE's step 1 a fuller polygenic model and may change the slight deflation seen with PCs.
 - **PCs are computed within the cohort.** Projecting onto a reference panel (1000 Genomes or SGDP, as `claw-ancestry-pca` describes but does not do) would give PCs comparable across studies.
 - **Reproducibility is verified on two machines** (ours and GitHub's), both Linux x86_64 with the same pinned binaries. Very different CPUs or maths libraries could differ in the last digits; a numeric-tolerance check would cover that.
-- **The number of PCs is fixed at 10.** Choosing it from the data (e.g. Tracy-Widom or the scree) would be more principled; in the simulation two PCs carry the signal; in 1000 Genomes about four do.
+- **The number of PCs is fixed at 10.** This is deliberate (see "Choosing the number of PCs"). A formal test such as Tracy-Widom (Patterson et al. 2006), together with the k = 0–10 sweep, would let the skill pick a minimum automatically.
