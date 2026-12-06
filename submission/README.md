@@ -1,4 +1,4 @@
-# P1 deliverables for the hackathon submission
+# Lead deliverables for the hackathon submission
 
 | File | What it is | What to do with it |
 |---|---|---|
