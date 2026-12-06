@@ -3,7 +3,7 @@
 **Track 3: Omics in under-represented populations**
 **Challenge:** produce an association report another team can rerun and get the same numbers.
 **Repository:** https://github.com/adamlahm1/clawbio-lab
-**Team:** P1 (lead), Collaborator (engineering), Collaborator (validation)
+**Team:** Lead, Collaborator (engineering), Collaborator (validation)
 
 > Final. The two ClawBio bug reports are linked as drafts in this repository; swap in the ClawBio issue URLs once they are filed.
 
