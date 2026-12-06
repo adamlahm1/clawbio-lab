@@ -1,0 +1,24 @@
+$ python skills/ancestry-gwas/ancestry_gwas.py --demo --output demo
+{
+  "n_samples": 1580,
+  "n_variants": 20000,
+  "n_pcs": 10,
+  "relatedness_method": "pcrelate",
+  "n_related_pairs": 40,
+  "n_related_removed": 40,
+  "n_variants_failing_pooled_hwe_1e-6": 1240,
+  "lambda_gc_with_pcs": 1.011,
+  "hits_5e-8_with_pcs": 2,
+  "lambda_gc_without_pcs": 1.334,
+  "hits_5e-8_without_pcs": 6,
+  "false_positives_bonferroni_with_pcs": 0,
+  "false_positives_bonferroni_without_pcs": 11
+}
+
+Report: demo/report.md
+
+ClawBio is a research and educational tool. It is not a medical device and does not provide clinical diagnoses. Consult a healthcare professional before making any medical decisions.
+
+real	0m15.372s
+user	0m33.462s
+sys	0m1.624s

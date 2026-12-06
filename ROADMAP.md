@@ -12,10 +12,10 @@ Everything else waits until after the hackathon (see the end of this file). **No
 
 | Goal | Status | Evidence |
 |---|---|---|
-| 1. Another team gets the same numbers | 🟡 **Mostly done** | Synthetic data: GitHub's automatic checks rebuild everything from scratch on a separate machine for every pull request, and reproduced all 14 committed outputs byte for byte ([run](https://github.com/adamlahm1/clawbio-lab/actions/runs/47524438537)). Still open: a fresh rerun of the real 1000 Genomes analysis (P3) |
+| 1. Another team gets the same numbers | ✅ **Done** | Identical on three machines. GitHub rebuilds everything for every pull request and reproduced all 14 synthetic outputs ([run](https://github.com/adamlahm1/clawbio-lab/actions/runs/47524438537)). P3 reran the full 1000 Genomes analysis independently on their own Windows (WSL2) machine: **14 of 14 byte-identical** ([#7](https://github.com/adamlahm1/clawbio-lab/pull/7), `results/p3_validation/`) |
 | 2. A real ClawBio skill | ✅ **Done** ([#5](https://github.com/adamlahm1/clawbio-lab/pull/5)) | `skills/ancestry-gwas/`: `SKILL.md` with methods, reasoning and interpretation; `--demo`; 10 tests; MIT licence. **It matches published results**: on 1000 Genomes it finds the same 15 related pairs and removes the same 14 people as Gazal et al. 2015 ([doi:10.1038/srep17453](https://doi.org/10.1038/srep17453)) |
-| 3. How many PCs are needed | ⬜ **To do** (P3) | — |
-| Submission write-up, demo, issue drafts | 🟡 **Drafted** ([#4](https://github.com/adamlahm1/clawbio-lab/pull/4)) | Placeholders remain for P3's results and the issue links |
+| 3. How many PCs are needed | ✅ **Done** ([#7](https://github.com/adamlahm1/clawbio-lab/pull/7)) | `ancestry_pcs/pc_sweep.py`: λ reaches about 1 at **k = 2** (synthetic, 3 populations) and **k = 4** (1000 Genomes, 5 continents), which is K − 1. At k = 2, 1000 Genomes still has 444 false hits. 10 PCs: λ 0.99, 0 false hits. The sweep reran identically on our machine |
+| Submission write-up, demo, issue drafts | ✅ **Done** ([#4](https://github.com/adamlahm1/clawbio-lab/pull/4)) | `submission/SUBMISSION.md` is final. `submission/SHOWCASE.md` is the presentation page. Only the two ClawBio issues are left to file (P1, by hand) |
 
 ---
 
@@ -25,7 +25,7 @@ Everything else waits until after the hackathon (see the end of this file). **No
 |---|---|---|
 | **P1 (you, lead)** | Submission and story | The submission text ✅ drafted, a 3-minute demo ✅ drafted, the final merge, two ClawBio bug reports (✅ drafted, not yet filed) |
 | **P2** | Engineering | ✅ **Done:** `ancestry-gwas` packaged as a ClawBio skill with `--demo`, CI and validation against published results. P2 is now free: see "P2, now" below |
-| **P3** | Validation | The number-of-PCs result, plus a fresh rerun of the 1000 Genomes analysis. The synthetic rerun is already covered by CI |
+| **P3** | Validation | ✅ **Done** ([#7](https://github.com/adamlahm1/clawbio-lab/pull/7)): the 1000 Genomes rerun (14/14 identical) and the number-of-PCs sweep |
 
 ### P1: submission and story (you)
 
@@ -104,7 +104,7 @@ The original plan, for reference:
 
 - Offer `ancestry-gwas` to ClawBio as a skill: register it in ClawBio's `cli.py` so `clawbio run ancestry-gwas --demo` works, and regenerate the catalog.
 - Get the 3 `gwas-pipe` patches accepted into ClawBio, then drop `patches/`.
-- Choose the number of PCs automatically, using P3's sweep as the starting point.
+- Choose the number of PCs automatically (e.g. Tracy–Widom), checked against P3's sweep (K − 1: 2 and 4).
 - Explain the λ = 0.95 deflation on 1000 Genomes with REGENIE + PCs.
 - Iterative relatedness (PC-AiR + PC-Relate).
 - Case-control traits; HWE filtering per population.
