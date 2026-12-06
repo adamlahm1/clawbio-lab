@@ -3,7 +3,7 @@
 **ClawBio hackathon · Track 3: Omics in under-represented populations**
 **Challenge:** produce an association report another team can rerun and get the same numbers.
 
-Hackathon plan and next steps for the team: see [`ROADMAP.md`](ROADMAP.md).
+Next steps: see [`README.md`](README.md#whats-next).
 
 ## 1. Brief
 
@@ -101,4 +101,4 @@ Criteria 1–7 use the simulation and run in about a minute. Criterion 8 needs t
 **Out of scope for this version** (next steps, not required for done):
 - A cohort with real trait measurements, and the whole genome.
 - PCs projected onto a global reference panel.
-- Choosing the number of PCs from the data instead of fixing it at 10 (P3 is measuring it tonight; see `ROADMAP.md`).
+- Choosing the number of PCs from the data instead of fixing it at 10. P3's sweep (`ancestry_pcs/pc_sweep.py`) shows 2 PCs suffice on the simulation and 4 on 1000 Genomes.

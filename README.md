@@ -7,7 +7,6 @@ A [ClawBio](https://github.com/ClawBio/ClawBio) hackathon project for **Track 3:
 → **[`PROJECT.md`](PROJECT.md)** has the brief, example data, starting ClawBio skill and definition of done.
 → **[`ancestry_pcs/README.md`](ancestry_pcs/README.md)** has a plain-language explanation and the full method and results.
 → **[`skills/ancestry-gwas/SKILL.md`](skills/ancestry-gwas/SKILL.md)** is the ClawBio skill: methods with reasoning, how to read the results, and the practices it challenges.
-→ **[`ROADMAP.md`](ROADMAP.md)** has the team plan and its status.
 → **[`submission/`](submission/)** has the hackathon write-up and [`SHOWCASE.md`](submission/SHOWCASE.md), the presentation page with every plot.
 
 ## The problem
@@ -97,15 +96,25 @@ To use ClawBio directly afterwards: `source .venv/bin/activate && export PATH="$
 
 ## What's next
 
-→ **[`ROADMAP.md`](ROADMAP.md)** has the hackathon plan, its status, and what comes after. In short:
-
-- **Tonight:**
-  - file the two ClawBio issues (drafts in `submission/issues/`);
-  - submit (`submission/SUBMISSION.md`; present from `submission/SHOWCASE.md`).
-- **Then:**
-  - offer `ancestry-gwas` and the three patches to ClawBio;
-  - run on a **cohort with real trait measurements** and on the **whole genome**;
-  - project PCs onto a **global reference panel**, so PCs are comparable across studies.
+- **Before submitting:** file the two ClawBio issues (drafts in `submission/issues/`), then submit `submission/SUBMISSION.md`. Present from `submission/SHOWCASE.md`.
+- **Upstream:**
+  - offer `ancestry-gwas` to ClawBio as a skill, registered so that `clawbio run ancestry-gwas --demo` works;
+  - get the three `gwas-pipe` patches accepted, then drop `patches/`.
+- **Method:**
+  - choose the number of PCs from the data (e.g. Tracy–Widom), checked against the sweep (2 and 4);
+  - explain the slight deflation (λ 0.95) with REGENIE + PCs on 1000 Genomes;
+  - iterative relatedness (PC-AiR + PC-Relate);
+  - case-control traits; HWE filtering per population.
+- **Data:**
+  - a **cohort with real trait measurements**;
+  - the **whole genome**, and HGDP + 1000 Genomes;
+  - PCs projected onto a **global reference panel**, so PCs are comparable across studies;
+  - per-ancestry reporting.
+- **Reproducibility:**
+  - a container, so reruns don't depend on our cloud environment;
+  - a numeric-tolerance comparison alongside the exact checksums, for very different CPUs or maths libraries;
+  - a pair-by-pair comparison with Gazal et al.'s Table S3;
+  - unit tests for `read_bed`, `pcrelate_kinship`, `greedy_remove` and the REGENIE parser.
 
 ## Background: earlier ClawBio demo runs
 
